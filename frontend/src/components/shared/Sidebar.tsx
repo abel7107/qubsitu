@@ -1,6 +1,7 @@
 import { NavLink } from 'react-router-dom'
 import {
-  LayoutDashboard, Users, UserCircle, Truck, Package, ShoppingCart,
+  LayoutDashboard, Users, Package, ShoppingCart,
+  UserRound, Sprout, ShoppingBag, Building2,
   Warehouse, Receipt, RotateCcw, CreditCard, Wallet, UserCog, BarChart3,
   Bell, Settings,
 } from 'lucide-react'
@@ -11,9 +12,11 @@ interface Group { title: string; items: NavItem[] }
 const groups: Group[] = [
   { title: 'Overview', items: [{ label: 'Overview', path: '/', icon: LayoutDashboard }] },
   { title: 'Parties', items: [
-    { label: 'Members', path: '/members', icon: Users },
-    { label: 'Customers', path: '/customers', icon: UserCircle },
-    { label: 'Suppliers', path: '/suppliers', icon: Truck },
+    { label: 'Parties Overview', path: '/parties', icon: UserRound },
+    { label: 'Members', path: '/parties/members', icon: Users },
+    { label: 'Farmers', path: '/parties/farmers', icon: Sprout },
+    { label: 'Customers', path: '/parties/customers', icon: ShoppingBag },
+    { label: 'Suppliers', path: '/parties/suppliers', icon: Building2 },
   ]},
   { title: 'Inventory', items: [
     { label: 'Products', path: '/products', icon: Package },

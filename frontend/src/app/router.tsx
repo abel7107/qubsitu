@@ -3,6 +3,12 @@ import AppLayout from '../layouts/AppLayout'
 import LoginPage from '../features/auth/LoginPage'
 import { PlaceholderPage } from '../components/shared/PlaceholderPage'
 import DashboardPage from '../features/dashboard/DashboardPage'
+import PartiesOverviewPage from '../features/parties/pages/PartiesOverviewPage'
+import MembersPage from '../features/parties/pages/MembersPage'
+import FarmersPage from '../features/parties/pages/FarmersPage'
+import CustomersPage from '../features/parties/pages/CustomersPage'
+import SuppliersPage from '../features/parties/pages/SuppliersPage'
+import PartyProfilePage from '../features/parties/pages/PartyProfilePage'
 import StoreManagerDashboardPage from '../features/dashboard/store-manager/StoreManagerDashboardPage'
 
 const routes = [
@@ -31,6 +37,12 @@ export const router = createBrowserRouter([
     children: [
       { path: '', element: <DashboardPage /> },
       { path: 'store-manager', element: <StoreManagerDashboardPage /> },
+      { path: 'parties', element: <PartiesOverviewPage /> },
+      { path: 'parties/members', element: <MembersPage /> },
+      { path: 'parties/farmers', element: <FarmersPage /> },
+      { path: 'parties/customers', element: <CustomersPage /> },
+      { path: 'parties/suppliers', element: <SuppliersPage /> },
+      { path: 'parties/profile/:id', element: <PartyProfilePage /> },
       ...routes.filter((r) => r.path !== '/').map((r) => ({
         path: r.path.slice(1),
         element: <PlaceholderPage title={r.title} />,
