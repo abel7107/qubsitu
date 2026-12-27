@@ -3,6 +3,10 @@ import AppLayout from '../layouts/AppLayout'
 import LoginPage from '../features/auth/LoginPage'
 import { PlaceholderPage } from '../components/shared/PlaceholderPage'
 import DashboardPage from '../features/dashboard/DashboardPage'
+import InventoryOverviewPage from '../features/inventory/pages/InventoryOverviewPage'
+import InventoryDetailsPage from '../features/inventory/pages/InventoryDetailsPage'
+import LowStockPage from '../features/inventory/pages/LowStockPage'
+import AdjustmentsPage from '../features/inventory/pages/AdjustmentsPage'
 import SalesListPage from '../features/sales/pages/SalesListPage'
 import SaleDetailsPage from '../features/sales/pages/SaleDetailsPage'
 import NewSalePage from '../features/sales/pages/NewSalePage'
@@ -20,7 +24,6 @@ const routes = [
   { path: '/customers', title: 'Customers' },
   { path: '/suppliers', title: 'Suppliers' },
   { path: '/purchases', title: 'Purchases' },
-  { path: '/inventory', title: 'Inventory' },
   { path: '/returns', title: 'Returns' },
   { path: '/payments', title: 'Payments' },
   { path: '/expenses', title: 'Expenses' },
@@ -38,6 +41,10 @@ export const router = createBrowserRouter([
     children: [
       { path: '', element: <DashboardPage /> },
       { path: 'store-manager', element: <StoreManagerDashboardPage /> },
+      { path: 'inventory', element: <InventoryOverviewPage /> },
+      { path: 'inventory/:productId', element: <InventoryDetailsPage /> },
+      { path: 'inventory/low-stock', element: <LowStockPage /> },
+      { path: 'inventory/adjustments', element: <AdjustmentsPage /> },
       { path: 'sales', element: <SalesListPage /> },
       { path: 'sales/new', element: <NewSalePage /> },
       { path: 'sales/:id', element: <SaleDetailsPage /> },
