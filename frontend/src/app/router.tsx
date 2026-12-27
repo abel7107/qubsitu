@@ -3,6 +3,9 @@ import AppLayout from '../layouts/AppLayout'
 import LoginPage from '../features/auth/LoginPage'
 import { PlaceholderPage } from '../components/shared/PlaceholderPage'
 import DashboardPage from '../features/dashboard/DashboardPage'
+import StockInPage from '../features/stock/pages/StockInPage'
+import StockOutPage from '../features/stock/pages/StockOutPage'
+import StockMovementsPage from '../features/stock/pages/StockMovementsPage'
 import InventoryOverviewPage from '../features/inventory/pages/InventoryOverviewPage'
 import InventoryDetailsPage from '../features/inventory/pages/InventoryDetailsPage'
 import LowStockPage from '../features/inventory/pages/LowStockPage'
@@ -41,6 +44,9 @@ export const router = createBrowserRouter([
     children: [
       { path: '', element: <DashboardPage /> },
       { path: 'store-manager', element: <StoreManagerDashboardPage /> },
+      { path: 'stock/in', element: <StockInPage /> },
+      { path: 'stock/out', element: <StockOutPage /> },
+      { path: 'stock/movements', element: <StockMovementsPage /> },
       { path: 'inventory', element: <InventoryOverviewPage /> },
       { path: 'inventory/:productId', element: <InventoryDetailsPage /> },
       { path: 'inventory/low-stock', element: <LowStockPage /> },

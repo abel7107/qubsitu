@@ -16,6 +16,11 @@ const groups: Group[] = [
     { label: 'Customers', path: '/parties/customers', icon: ShoppingBag },
     { label: 'Suppliers', path: '/parties/suppliers', icon: Building2 },
   ]},
+  { title: 'Stock Management', items: [
+    { label: 'Stock In', path: '/stock/in', icon: Package },
+    { label: 'Stock Out', path: '/stock/out', icon: Package },
+    { label: 'Stock Movements', path: '/stock/movements', icon: Package },
+  ]},
   { title: 'Inventory', items: [
     { label: 'Products', path: '/products', icon: Package },
     { label: 'Purchases', path: '/purchases', icon: ShoppingCart },
