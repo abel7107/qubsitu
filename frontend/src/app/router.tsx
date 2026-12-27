@@ -3,6 +3,7 @@ import AppLayout from '../layouts/AppLayout'
 import LoginPage from '../features/auth/LoginPage'
 import { PlaceholderPage } from '../components/shared/PlaceholderPage'
 import DashboardPage from '../features/dashboard/DashboardPage'
+import StoreManagerDashboardPage from '../features/dashboard/store-manager/StoreManagerDashboardPage'
 
 const routes = [
   { path: '/', title: 'Overview' },
@@ -27,9 +28,13 @@ export const router = createBrowserRouter([
   {
     path: '/',
     element: <AppLayout />,
-    children: routes.map((r) => ({
-      path: r.path === '/' ? '' : r.path.slice(1),
-      element: r.path === '/' ? <DashboardPage /> : <PlaceholderPage title={r.title} />,
-    })),
+    children: [
+      { path: '', element: <DashboardPage /> },
+      { path: 'store-manager', element: <StoreManagerDashboardPage /> },
+      ...routes.filter((r) => r.path !== '/').map((r) => ({
+        path: r.path.slice(1),
+        element: <PlaceholderPage title={r.title} />,
+      })),
+    ],
   },
 ])
