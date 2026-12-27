@@ -3,6 +3,9 @@ import AppLayout from '../layouts/AppLayout'
 import LoginPage from '../features/auth/LoginPage'
 import { PlaceholderPage } from '../components/shared/PlaceholderPage'
 import DashboardPage from '../features/dashboard/DashboardPage'
+import SalesListPage from '../features/sales/pages/SalesListPage'
+import SaleDetailsPage from '../features/sales/pages/SaleDetailsPage'
+import NewSalePage from '../features/sales/pages/NewSalePage'
 import ProductListPage from '../features/products/pages/ProductListPage'
 import ProductDetailsPage from '../features/products/pages/ProductDetailsPage'
 import MembersPage from '../features/parties/pages/MembersPage'
@@ -18,7 +21,6 @@ const routes = [
   { path: '/suppliers', title: 'Suppliers' },
   { path: '/purchases', title: 'Purchases' },
   { path: '/inventory', title: 'Inventory' },
-  { path: '/sales', title: 'Sales' },
   { path: '/returns', title: 'Returns' },
   { path: '/payments', title: 'Payments' },
   { path: '/expenses', title: 'Expenses' },
@@ -36,6 +38,9 @@ export const router = createBrowserRouter([
     children: [
       { path: '', element: <DashboardPage /> },
       { path: 'store-manager', element: <StoreManagerDashboardPage /> },
+      { path: 'sales', element: <SalesListPage /> },
+      { path: 'sales/new', element: <NewSalePage /> },
+      { path: 'sales/:id', element: <SaleDetailsPage /> },
       { path: 'products', element: <ProductListPage /> },
       { path: 'products/:id', element: <ProductDetailsPage /> },
       { path: 'parties/members', element: <MembersPage /> },
