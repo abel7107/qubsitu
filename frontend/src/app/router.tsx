@@ -6,6 +6,9 @@ import DashboardPage from '../features/dashboard/DashboardPage'
 import StockInPage from '../features/stock/pages/StockInPage'
 import StockOutPage from '../features/stock/pages/StockOutPage'
 import StockMovementsPage from '../features/stock/pages/StockMovementsPage'
+import FarmerPurchasesPage from '../features/purchases/pages/FarmerPurchasesPage'
+import SupplierPurchasesPage from '../features/purchases/pages/SupplierPurchasesPage'
+import PurchaseHistoryPage from '../features/purchases/pages/PurchaseHistoryPage'
 import InventoryOverviewPage from '../features/inventory/pages/InventoryOverviewPage'
 import InventoryDetailsPage from '../features/inventory/pages/InventoryDetailsPage'
 import LowStockPage from '../features/inventory/pages/LowStockPage'
@@ -26,7 +29,6 @@ const routes = [
   { path: '/members', title: 'Members' },
   { path: '/customers', title: 'Customers' },
   { path: '/suppliers', title: 'Suppliers' },
-  { path: '/purchases', title: 'Purchases' },
   { path: '/returns', title: 'Returns' },
   { path: '/payments', title: 'Payments' },
   { path: '/expenses', title: 'Expenses' },
@@ -47,6 +49,9 @@ export const router = createBrowserRouter([
       { path: 'stock/in', element: <StockInPage /> },
       { path: 'stock/out', element: <StockOutPage /> },
       { path: 'stock/movements', element: <StockMovementsPage /> },
+      { path: 'purchases/farmers', element: <FarmerPurchasesPage /> },
+      { path: 'purchases/suppliers', element: <SupplierPurchasesPage /> },
+      { path: 'purchases/history', element: <PurchaseHistoryPage /> },
       { path: 'inventory', element: <InventoryOverviewPage /> },
       { path: 'inventory/:productId', element: <InventoryDetailsPage /> },
       { path: 'inventory/low-stock', element: <LowStockPage /> },
