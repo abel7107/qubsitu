@@ -3,6 +3,7 @@ import AppLayout from '../layouts/AppLayout'
 import LoginPage from '../features/auth/LoginPage'
 import { PlaceholderPage } from '../components/shared/PlaceholderPage'
 import DashboardPage from '../features/dashboard/DashboardPage'
+import EmployeeManagementPage from '../features/employees/EmployeeManagementPage'
 import SettingsPage from '../features/settings/SettingsPage'
 import StockInPage from '../features/stock/pages/StockInPage'
 import StockOutPage from '../features/stock/pages/StockOutPage'
@@ -33,7 +34,6 @@ const routes = [
   { path: '/suppliers', title: 'Suppliers' },
   { path: '/returns', title: 'Returns' },
   { path: '/payments', title: 'Payments' },
-  { path: '/employees', title: 'Employees' },
   { path: '/reports', title: 'Reports' },
   { path: '/notifications', title: 'Notifications' },
 ]
@@ -53,6 +53,7 @@ export const router = createBrowserRouter([
       { path: 'purchases/suppliers', element: <SupplierPurchasesPage /> },
       { path: 'purchases/history', element: <PurchaseHistoryPage /> },
       { path: 'expenses', element: <ExpenseRecordsPage /> },
+      { path: 'employees', element: <EmployeeManagementPage /> },
       { path: 'settings', element: <SettingsPage /> },
       { path: 'purchases', element: <Navigate to='/purchases/history' replace /> },
       { path: 'inventory', element: <InventoryOverviewPage /> },
