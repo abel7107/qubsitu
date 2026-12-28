@@ -107,8 +107,7 @@ export default function ProductListPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-2xl font-semibold text-text-primary">Products</h1>
-          <p className="text-text-secondary">Manage your cooperative's products and inventory information.</p>
-        </div>
+                  </div>
         <div className="flex items-center gap-2">
           <select className="h-10 rounded-md border border-border bg-surface px-3 text-sm" value={role} onChange={(e) => setRole(e.target.value)}>
             <option>Manager</option><option>Store Manager</option><option>Buyer</option><option>Seller</option><option>Cashier</option>
@@ -129,7 +128,7 @@ export default function ProductListPage() {
           <Input className="md:col-span-2" placeholder="Search by product name or product code" value={query} onChange={(e) => { setQuery(e.target.value); setPage(1) }} />
           <Select value={category} onChange={(e) => { setCategory(e.target.value); setPage(1) }}><option value="all">All categories</option>{categories.map((c) => <option key={c}>{c}</option>)}</Select>
           <Select value={status} onChange={(e) => { setStatus(e.target.value); setPage(1) }}><option value="all">All statuses</option><option value="active">Active</option><option value="inactive">Inactive</option></Select>
-          <Button variant="secondary" onClick={() => { setQuery(''); setCategory('all'); setStatus('all'); setSort('name'); setPage(1) }}>Clear filters</Button>
+          <Button variant="secondary" onClick={() => { setQuery(''); setCategory('all'); setStatus('all'); setSort('name'); setPage(1) }}>Clear</Button>
         </div>
         <div className="overflow-x-auto">
           <table className="min-w-[900px] w-full text-sm">
