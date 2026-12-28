@@ -1,4 +1,4 @@
-import { createBrowserRouter } from 'react-router-dom'
+import { createBrowserRouter, Navigate } from 'react-router-dom'
 import AppLayout from '../layouts/AppLayout'
 import LoginPage from '../features/auth/LoginPage'
 import { PlaceholderPage } from '../components/shared/PlaceholderPage'
@@ -52,6 +52,7 @@ export const router = createBrowserRouter([
       { path: 'purchases/farmers', element: <FarmerPurchasesPage /> },
       { path: 'purchases/suppliers', element: <SupplierPurchasesPage /> },
       { path: 'purchases/history', element: <PurchaseHistoryPage /> },
+      { path: 'purchases', element: <Navigate to='/purchases/history' replace /> },
       { path: 'inventory', element: <InventoryOverviewPage /> },
       { path: 'inventory/:productId', element: <InventoryDetailsPage /> },
       { path: 'inventory/low-stock', element: <LowStockPage /> },
