@@ -13,7 +13,6 @@ import StockMovementsPage from '../features/stock/pages/StockMovementsPage'
 import FarmerPurchasesPage from '../features/purchases/pages/FarmerPurchasesPage'
 import SupplierPurchasesPage from '../features/purchases/pages/SupplierPurchasesPage'
 import PurchaseHistoryPage from '../features/purchases/pages/PurchaseHistoryPage'
-import InventoryOverviewPage from '../features/inventory/pages/InventoryOverviewPage'
 import InventoryDetailsPage from '../features/inventory/pages/InventoryDetailsPage'
 import LowStockPage from '../features/inventory/pages/LowStockPage'
 import AdjustmentsPage from '../features/inventory/pages/AdjustmentsPage'
@@ -58,7 +57,7 @@ export const router = createBrowserRouter([
       { path: 'reports', element: <ReportsPage /> },
       { path: 'settings', element: <SettingsPage /> },
       { path: 'purchases', element: <Navigate to='/purchases/history' replace /> },
-      { path: 'inventory', element: <InventoryOverviewPage /> },
+      { path: 'inventory', element: <Navigate to='/stock/movements' replace /> },
       { path: 'inventory/:productId', element: <InventoryDetailsPage /> },
       { path: 'inventory/low-stock', element: <LowStockPage /> },
       { path: 'inventory/adjustments', element: <AdjustmentsPage /> },

@@ -10,7 +10,7 @@ const titles: Record<string, string> = {
   '/suppliers': 'Suppliers',
   '/products': 'Products',
   '/purchases': 'Purchases',
-  '/inventory': 'Inventory',
+  '/inventory': 'Stock Movements',
   '/sales': 'Sales',
   '/returns': 'Returns',
   '/payments': 'Payments',

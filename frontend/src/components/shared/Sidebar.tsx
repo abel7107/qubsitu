@@ -2,7 +2,7 @@ import { NavLink } from 'react-router-dom'
 import {
   LayoutDashboard, Users, Package, ShoppingCart,
   ShoppingBag, Building2, Tractor, History,
-  Warehouse, Receipt, RotateCcw, CreditCard, Wallet, UserCog, BarChart3,
+  Receipt, RotateCcw, CreditCard, Wallet, UserCog, BarChart3,
   Bell, Settings,
 } from 'lucide-react'
 
@@ -28,7 +28,6 @@ const groups: Group[] = [
   ]},
   { title: 'Inventory', items: [
     { label: 'Products', path: '/products', icon: Package },
-    { label: 'Inventory', path: '/inventory', icon: Warehouse },
     { label: 'Sales', path: '/sales', icon: Receipt },
     { label: 'Returns', path: '/returns', icon: RotateCcw },
   ]},
