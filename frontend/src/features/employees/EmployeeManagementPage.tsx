@@ -70,7 +70,7 @@ export default function EmployeeManagementPage() {
   }
 
   const formFields = (
-    <div className="grid gap-3 sm:grid-cols-2">
+    <div className="flex flex-wrap gap-3 [&>*]:flex-1 [&>*]:min-w-0">
       <div><Input placeholder="Full name" value={form.fullName} onChange={(e) => setForm({ ...form, fullName: e.target.value })} />{errors.fullName && <p className="text-sm text-error">{errors.fullName}</p>}</div>
       <div><Input placeholder="Employee ID (optional)" value={form.employeeId} onChange={(e) => setForm({ ...form, employeeId: e.target.value })} /></div>
       <div><Input placeholder="Email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />{errors.email && <p className="text-sm text-error">{errors.email}</p>}</div>
@@ -88,7 +88,7 @@ export default function EmployeeManagementPage() {
         <Button onClick={() => { setForm(emptyForm()); setErrors({}); setShowAdd(true) }}>Add Employee</Button>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="flex flex-wrap gap-4 [&>*]:flex-1 [&>*]:min-w-0">
         <Card className="p-4"><p className="text-sm text-text-secondary">Total Employees</p><p className="mt-2 text-2xl font-semibold">{items.length}</p></Card>
         <Card className="p-4"><p className="text-sm text-text-secondary">Active Employees</p><p className="mt-2 text-2xl font-semibold">{items.filter((e) => e.status === 'active').length}</p></Card>
         <Card className="p-4"><p className="text-sm text-text-secondary">Inactive Employees</p><p className="mt-2 text-2xl font-semibold">{items.filter((e) => e.status === 'inactive').length}</p></Card>
@@ -96,7 +96,7 @@ export default function EmployeeManagementPage() {
       </div>
 
       <Card className="p-4">
-        <div className="mb-4 grid gap-2 md:grid-cols-4">
+        <div className="mb-4 flex flex-wrap gap-2 [&>*]:flex-1 [&>*]:min-w-0">
           <Input placeholder="Search by name, email, or phone" value={query} onChange={(e) => { setQuery(e.target.value); setPage(1) }} />
           <Select value={roleFilter} onChange={(e) => { setRoleFilter(e.target.value); setPage(1) }}><option value="all">All roles</option>{roles.map((r) => <option key={r}>{r}</option>)}</Select>
           <Select value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setPage(1) }}><option value="all">All statuses</option><option value="active">Active</option><option value="inactive">Inactive</option></Select>

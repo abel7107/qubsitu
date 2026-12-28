@@ -75,7 +75,7 @@ export default function ExpenseRecordsPage() {
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="flex flex-wrap gap-4 [&>*]:flex-1 [&>*]:min-w-0">
         <Card className="p-4"><p className="text-sm text-text-secondary">Total Expenses (approved only)</p><p className="mt-2 text-2xl font-semibold">{money(totals('Approved'))}</p></Card>
         <Card className="p-4"><p className="text-sm text-text-secondary">Pending Expenses</p><p className="mt-2 text-2xl font-semibold">{expenses.filter((e) => e.status === 'Pending').length}</p></Card>
         <Card className="p-4"><p className="text-sm text-text-secondary">Approved Expenses</p><p className="mt-2 text-2xl font-semibold">{expenses.filter((e) => e.status === 'Approved').length}</p></Card>

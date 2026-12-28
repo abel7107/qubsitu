@@ -116,7 +116,7 @@ export default function ProductListPage() {
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="flex flex-wrap gap-4 [&>*]:flex-1 [&>*]:min-w-0">
         <Card className="p-4"><p className="text-sm text-text-secondary">Total Products</p><p className="mt-2 text-2xl font-semibold">{items.length}</p></Card>
         <Card className="p-4"><p className="text-sm text-text-secondary">Active Products</p><p className="mt-2 text-2xl font-semibold">{items.filter((p) => p.status === 'active').length}</p></Card>
         <Card className="p-4"><p className="text-sm text-text-secondary">Low Stock Products</p><p className="mt-2 text-2xl font-semibold">{items.filter((p) => p.currentStock <= p.minimumStock).length}</p></Card>
@@ -124,7 +124,7 @@ export default function ProductListPage() {
       </div>
 
       <Card className="p-4">
-        <div className="mb-4 grid gap-2 md:grid-cols-5">
+        <div className="mb-4 flex flex-wrap gap-2 [&>*]:flex-1 [&>*]:min-w-0">
           <Input className="md:col-span-2" placeholder="Search by product name or product code" value={query} onChange={(e) => { setQuery(e.target.value); setPage(1) }} />
           <Select value={category} onChange={(e) => { setCategory(e.target.value); setPage(1) }}><option value="all">All categories</option>{categories.map((c) => <option key={c}>{c}</option>)}</Select>
           <Select value={status} onChange={(e) => { setStatus(e.target.value); setPage(1) }}><option value="all">All statuses</option><option value="active">Active</option><option value="inactive">Inactive</option></Select>
@@ -181,7 +181,7 @@ export default function ProductListPage() {
             <div className="max-h-[65vh] space-y-5 overflow-y-auto pr-1">
               <section className="space-y-3">
                 <h3 className="text-sm font-semibold text-text-primary">Product Information</h3>
-                <div className="grid gap-3 sm:grid-cols-2">
+                <div className="flex flex-wrap gap-3 [&>*]:flex-1 [&>*]:min-w-0">
                   <div>
                     <label className="mb-1 block text-sm font-medium text-text-primary">Product Name</label>
                     <Input placeholder="Product name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
@@ -204,7 +204,7 @@ export default function ProductListPage() {
               </section>
               <section className="space-y-3">
                 <h3 className="text-sm font-semibold text-text-primary">Inventory Settings</h3>
-                <div className="grid gap-3 sm:grid-cols-2">
+                <div className="flex flex-wrap gap-3 [&>*]:flex-1 [&>*]:min-w-0">
                   <div>
                     <label className="mb-1 block text-sm font-medium text-text-primary">Bag Weight (kg)</label>
                     <Input type="number" step="0.01" placeholder="Bag weight (kg)" value={form.bagWeightKg} onChange={(e) => setForm({ ...form, bagWeightKg: e.target.value })} />
@@ -256,7 +256,7 @@ export default function ProductListPage() {
             <div className="max-h-[65vh] space-y-5 overflow-y-auto pr-1">
               <section className="space-y-3">
                 <h3 className="text-sm font-semibold text-text-primary">Product Information</h3>
-                <div className="grid gap-3 sm:grid-cols-2">
+                <div className="flex flex-wrap gap-3 [&>*]:flex-1 [&>*]:min-w-0">
                   <div>
                     <label className="mb-1 block text-sm font-medium text-text-primary">Product Name</label>
                     <Input placeholder="Product name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
@@ -278,7 +278,7 @@ export default function ProductListPage() {
               </section>
               <section className="space-y-3">
                 <h3 className="text-sm font-semibold text-text-primary">Inventory Settings</h3>
-                <div className="grid gap-3 sm:grid-cols-2">
+                <div className="flex flex-wrap gap-3 [&>*]:flex-1 [&>*]:min-w-0">
                   <div>
                     <label className="mb-1 block text-sm font-medium text-text-primary">Bag Weight (kg)</label>
                     <Input type="number" step="0.01" placeholder="Bag weight (kg)" value={form.bagWeightKg} onChange={(e) => setForm({ ...form, bagWeightKg: e.target.value })} />
@@ -334,7 +334,7 @@ export default function ProductListPage() {
             <div className="max-h-[65vh] space-y-5 overflow-y-auto pr-1">
               <section className="space-y-2">
                 <h3 className="text-sm font-semibold text-text-primary">Product Information</h3>
-                <div className="grid gap-2 sm:grid-cols-2 text-sm">
+                <div className="flex flex-wrap gap-2 [&>*]:flex-1 [&>*]:min-w-0">
                   <p><span className="font-medium">Name:</span> {viewing.name}</p>
                   <p><span className="font-medium">Code:</span> {viewing.code}</p>
                   <p><span className="font-medium">Category:</span> {viewing.category}</p>
@@ -343,14 +343,14 @@ export default function ProductListPage() {
               </section>
               <section className="space-y-2">
                 <h3 className="text-sm font-semibold text-text-primary">Measurement & Units</h3>
-                <div className="grid gap-2 sm:grid-cols-2 text-sm">
+                <div className="flex flex-wrap gap-2 [&>*]:flex-1 [&>*]:min-w-0">
                   <p><span className="font-medium">Base unit:</span> {viewing.unit}</p>
                   <p><span className="font-medium">Bag weight:</span> {viewing.bagWeightKg ? `${viewing.bagWeightKg} kg` : '-'}</p>
                 </div>
               </section>
               <section className="space-y-2">
                 <h3 className="text-sm font-semibold text-text-primary">Inventory Summary</h3>
-                <div className="grid gap-2 sm:grid-cols-2 text-sm">
+                <div className="flex flex-wrap gap-2 [&>*]:flex-1 [&>*]:min-w-0">
                   <p><span className="font-medium">Current stock:</span> {viewing.currentStock}</p>
                   <p><span className="font-medium">Minimum stock:</span> {viewing.minimumStock}</p>
                   <p><span className="font-medium">Stock status:</span> {viewing.currentStock <= 0 ? 'Out of Stock' : viewing.currentStock <= viewing.minimumStock ? 'Low Stock' : 'In Stock'}</p>
@@ -359,7 +359,7 @@ export default function ProductListPage() {
               </section>
               <section className="space-y-2">
                 <h3 className="text-sm font-semibold text-text-primary">Pricing Information</h3>
-                <div className="grid gap-2 sm:grid-cols-2 text-sm">
+                <div className="flex flex-wrap gap-2 [&>*]:flex-1 [&>*]:min-w-0">
                   <p><span className="font-medium">Selling price:</span> {money(viewing.sellingPrice)} ETB</p>
                   <p><span className="font-medium">Currency:</span> ETB</p>
                 </div>

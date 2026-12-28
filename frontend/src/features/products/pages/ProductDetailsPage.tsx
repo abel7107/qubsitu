@@ -18,7 +18,7 @@ export default function ProductDetailsPage() {
         <Badge variant={product.status === 'active' ? 'success' : 'default'}>{product.status}</Badge>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="flex flex-wrap gap-4 [&>*]:flex-1 [&>*]:min-w-0">
         <Card className="p-4 space-y-2">
           <h2 className="text-base font-semibold text-text-primary">Product Information</h2>
           <p><span className="font-medium">Code:</span> {product.code}</p>

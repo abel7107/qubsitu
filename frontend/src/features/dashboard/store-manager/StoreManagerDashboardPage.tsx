@@ -17,7 +17,7 @@ export default function StoreManagerDashboardPage() {
         <span className="rounded-full bg-warning-soft px-2.5 py-0.5 text-xs font-medium text-warning">Demo data</span>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="flex flex-wrap gap-4 [&>*]:flex-1 [&>*]:min-w-0">
         {kpis.map((kpi, i) => {
           const Icon = icons[i]
           return (

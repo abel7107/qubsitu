@@ -35,7 +35,7 @@ export default function InventoryOverviewPage() {
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div><h1 className="text-2xl font-semibold text-text-primary">Inventory</h1><p className="text-text-secondary">Demo data</p></div>
       </div>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="flex flex-wrap gap-4 [&>*]:flex-1 [&>*]:min-w-0">
         <Card className="p-4"><p className="text-sm text-text-secondary">Active products</p><p className="mt-2 text-2xl font-semibold">{inventory.length}</p></Card>
         <Card className="p-4"><p className="text-sm text-text-secondary">Total quantity</p><p className="mt-2 text-2xl font-semibold">{totalQty}</p></Card>
         <Card className="p-4"><p className="text-sm text-text-secondary">Inventory value (ETB)</p><p className="mt-2 text-2xl font-semibold">{totalValue.toFixed(2)}</p></Card>

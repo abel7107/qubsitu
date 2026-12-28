@@ -22,7 +22,7 @@ export default function DashboardPage() {
         <p className="text-sm text-text-secondary">{today}</p>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="flex flex-wrap gap-4 [&>*]:flex-1 [&>*]:min-w-0">
         {kpis.map((kpi, i) => {
           const Icon = icons[i]
           return (
@@ -37,7 +37,7 @@ export default function DashboardPage() {
         })}
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="flex flex-wrap gap-4 [&>*]:flex-1 [&>*]:min-w-0">
         <Card className="p-4">
           <h2 className="mb-3 text-base font-semibold text-text-primary">Low-stock products</h2>
           <ul className="space-y-2">

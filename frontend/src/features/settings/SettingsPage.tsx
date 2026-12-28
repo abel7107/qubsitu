@@ -77,7 +77,7 @@ export default function SettingsPage() {
   return (
     <div className="space-y-4">
       <div><h1 className="text-2xl font-semibold text-text-primary">Settings</h1><p className="text-text-secondary">System configuration and preferences.</p></div>
-      <div className="grid gap-4 lg:grid-cols-[220px_1fr]">
+      <div className="flex flex-col lg:flex-row gap-4">
         <Card className="p-2">
           <div className="flex flex-wrap gap-1 lg:flex-col">
             {sections.map((s) => (
