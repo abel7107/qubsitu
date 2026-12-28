@@ -1,15 +1,25 @@
 import { useState } from 'react'
-import { Button, Card, Input, Badge } from '../../../components/ui'
+import { Button, Card, Input, Select, Textarea, Badge } from '../../../components/ui'
 import { products as initial } from '../data/demoData'
-import type { Product } from '../types'
+import type { Product, ProductCategory, ProductUnit } from '../types'
+
+const categories: ProductCategory[] = ['Grain', 'Seeds', 'Fertilizers']
+const units: ProductUnit[] = ['kg', 'qt', 'bag', 'unit']
+
+const money = (n: number) => n.toFixed(2)
 
 export default function ProductListPage() {
-  const [items] = useState<Product[]>(initial)
+  const [items, setItems] = useState<Product[]>(initial)
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState('all')
   const [status, setStatus] = useState('all')
   const [sort, setSort] = useState('name')
   const [page, setPage] = useState(1)
+  const [role, setRole] = useState('Manager')
+  const [showAdd, setShowAdd] = useState(false)
+  const [editing, setEditing] = useState<Product | null>(null)
+  const [viewing, setViewing] = useState<Product | null>(null)
+  const [deactivating, setDeactivating] = useState<Product | null>(null)
   const pageSize = 10
 
   let filtered = items.filter((p) => {
@@ -28,31 +38,103 @@ export default function ProductListPage() {
   const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize))
   const paged = filtered.slice((page - 1) * pageSize, page * pageSize)
 
+  const emptyForm = () => ({
+    name: '', code: '', category: 'Grain' as ProductCategory, description: '',
+    unit: 'kg' as ProductUnit, bagWeightKg: '', minimumStock: '', sellingPrice: '',
+  })
+  const [form, setForm] = useState(emptyForm)
+  const [errors, setErrors] = useState<Record<string, string>>({})
+
+  const handleCreate = () => {
+    const next: Record<string, string> = {}
+    if (!form.name.trim()) next.name = 'Product name is required.'
+    if (!form.code.trim()) next.code = 'Product code is required.'
+    else if (items.some((p) => p.code.toLowerCase() === form.code.trim().toLowerCase())) next.code = 'Product code already exists.'
+    if (!form.category) next.category = 'Category is required.'
+    if (!form.unit) next.unit = 'Unit is required.'
+    if (Number(form.bagWeightKg) < 0) next.bagWeightKg = 'Bag weight cannot be negative.'
+    if (Number(form.minimumStock) < 0) next.minimumStock = 'Minimum stock cannot be negative.'
+    if (Number(form.sellingPrice) < 0) next.sellingPrice = 'Selling price cannot be negative.'
+    setErrors(next)
+    if (Object.keys(next).length) return
+    const product: Product = {
+      id: `p${Date.now()}`, code: form.code.trim(), name: form.name.trim(), category: form.category,
+      description: form.description, unit: form.unit, bagWeightKg: form.bagWeightKg ? Number(form.bagWeightKg) : undefined,
+      minimumStock: Number(form.minimumStock), currentStock: 0, averageCost: 0,
+      sellingPrice: Number(form.sellingPrice),
+      priceHistory: [{ price: Number(form.sellingPrice), effectiveDate: new Date().toISOString().slice(0, 10) }],
+      status: 'active',
+    }
+    setItems((prev) => [product, ...prev])
+    setShowAdd(false)
+    setForm(emptyForm())
+  }
+
+  const handleEdit = () => {
+    if (!editing) return
+    const next: Record<string, string> = {}
+    if (!form.name.trim()) next.name = 'Product name is required.'
+    if (!form.unit) next.unit = 'Unit is required.'
+    if (Number(form.bagWeightKg) < 0) next.bagWeightKg = 'Bag weight cannot be negative.'
+    if (Number(form.minimumStock) < 0) next.minimumStock = 'Minimum stock cannot be negative.'
+    setErrors(next)
+    if (Object.keys(next).length) return
+    setItems((prev) => prev.map((p) => {
+      if (p.id !== editing.id) return p
+      const updated: Product = {
+        ...p,
+        name: form.name.trim(), category: form.category, description: form.description,
+        unit: form.unit, bagWeightKg: form.bagWeightKg ? Number(form.bagWeightKg) : undefined,
+        minimumStock: Number(form.minimumStock),
+        sellingPrice: role === 'Manager' ? Number(form.sellingPrice) : p.sellingPrice,
+      }
+      if (role === 'Manager' && Number(form.sellingPrice) !== p.sellingPrice) {
+        updated.priceHistory = [...p.priceHistory, { price: Number(form.sellingPrice), effectiveDate: new Date().toISOString().slice(0, 10) }]
+      }
+      return updated
+    }))
+    setEditing(null)
+  }
+
+  const updateStatus = (p: Product, next: 'active' | 'inactive') => {
+    setItems((prev) => prev.map((x) => (x.id === p.id ? { ...x, status: next } : x)))
+    setDeactivating(null)
+  }
+
+  const formFields = (
+    <>
+      <div className="grid gap-2 sm:grid-cols-2">
+        <div><Input placeholder="Product name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />{errors.name && <p className="text-sm text-error">{errors.name}</p>}</div>
+        <div><Input placeholder="Product code / SKU" value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} />{errors.code && <p className="text-sm text-error">{errors.code}</p>}</div>
+        <div><Select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value as ProductCategory })}>{categories.map((c) => <option key={c}>{c}</option>)}</Select></div>
+        <div><Select value={form.unit} onChange={(e) => setForm({ ...form, unit: e.target.value as ProductUnit })}>{units.map((u) => <option key={u}>{u}</option>)}</Select></div>
+        <div><Input type="number" step="0.01" placeholder="Bag weight (kg)" value={form.bagWeightKg} onChange={(e) => setForm({ ...form, bagWeightKg: e.target.value })} />{errors.bagWeightKg && <p className="text-sm text-error">{errors.bagWeightKg}</p>}</div>
+        <div><Input type="number" step="0.01" placeholder="Minimum stock" value={form.minimumStock} onChange={(e) => setForm({ ...form, minimumStock: e.target.value })} />{errors.minimumStock && <p className="text-sm text-error">{errors.minimumStock}</p>}</div>
+        <div><Input type="number" step="0.01" placeholder="Selling price (ETB)" value={form.sellingPrice} onChange={(e) => setForm({ ...form, sellingPrice: e.target.value })} />{errors.sellingPrice && <p className="text-sm text-error">{errors.sellingPrice}</p>}</div>
+        <div><Input type="number" step="0.01" placeholder="Average cost (read-only)" value={0} readOnly /></div>
+      </div>
+      <Textarea placeholder="Description" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
+    </>
+  )
+
   return (
     <div className="space-y-4">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div><h1 className="text-2xl font-semibold text-text-primary">Products</h1><p className="text-text-secondary">Demo data</p></div>
-        <Button>Add product</Button>
+        <div className="flex items-center gap-2">
+          <select className="h-10 rounded-md border border-border bg-surface px-3 text-sm" value={role} onChange={(e) => setRole(e.target.value)}>
+            <option>Manager</option><option>Store Manager</option><option>Buyer</option><option>Seller</option><option>Cashier</option>
+          </select>
+          <Button onClick={() => { setForm(emptyForm()); setErrors({}); setShowAdd(true) }}>Add Product</Button>
+        </div>
       </div>
+
       <Card className="p-4">
         <div className="mb-4 flex flex-col gap-2 md:flex-row">
           <Input placeholder="Search by name or code" value={query} onChange={(e) => { setQuery(e.target.value); setPage(1) }} />
-          <select className="h-10 rounded-md border border-border bg-surface px-3 text-sm" value={category} onChange={(e) => { setCategory(e.target.value); setPage(1) }}>
-            <option value="all">All categories</option>
-            <option value="Grain">Grain</option>
-            <option value="Seeds">Seeds</option>
-            <option value="Fertilizers">Fertilizers</option>
-          </select>
-          <select className="h-10 rounded-md border border-border bg-surface px-3 text-sm" value={status} onChange={(e) => { setStatus(e.target.value); setPage(1) }}>
-            <option value="all">All statuses</option>
-            <option value="active">Active</option>
-            <option value="inactive">Inactive</option>
-          </select>
-          <select className="h-10 rounded-md border border-border bg-surface px-3 text-sm" value={sort} onChange={(e) => setSort(e.target.value)}>
-            <option value="name">Sort: Name</option>
-            <option value="code">Sort: Code</option>
-            <option value="stock">Sort: Stock</option>
-          </select>
+          <Select value={category} onChange={(e) => { setCategory(e.target.value); setPage(1) }}><option value="all">All categories</option>{categories.map((c) => <option key={c}>{c}</option>)}</Select>
+          <Select value={status} onChange={(e) => { setStatus(e.target.value); setPage(1) }}><option value="all">All statuses</option><option value="active">Active</option><option value="inactive">Inactive</option></Select>
+          <Select value={sort} onChange={(e) => setSort(e.target.value)}><option value="name">Sort: Name</option><option value="code">Sort: Code</option><option value="stock">Sort: Stock</option></Select>
           <Button variant="secondary" onClick={() => { setQuery(''); setCategory('all'); setStatus('all'); setSort('name'); setPage(1) }}>Clear</Button>
         </div>
         <div className="overflow-x-auto">
@@ -60,18 +142,20 @@ export default function ProductListPage() {
             <thead className="border-b border-border text-left text-text-secondary">
               <tr>
                 <th className="py-2">Product code</th><th className="py-2">Product name</th><th className="py-2">Category</th><th className="py-2">Unit</th>
-                <th className="py-2">Current stock</th><th className="py-2">Minimum stock</th><th className="py-2">Average cost</th><th className="py-2">Selling price</th>
-                <th className="py-2">Status</th><th className="py-2">Actions</th>
+                <th className="py-2">Current stock</th><th className="py-2">Minimum stock</th><th className="py-2">Selling price</th><th className="py-2">Status</th><th className="py-2">Actions</th>
               </tr>
             </thead>
             <tbody>
               {paged.map((p) => (
                 <tr key={p.id} className="border-b border-border">
                   <td className="py-2">{p.code}</td><td className="py-2">{p.name}</td><td className="py-2">{p.category}</td><td className="py-2">{p.unit}</td>
-                  <td className="py-2">{p.currentStock}</td><td className="py-2">{p.minimumStock}</td>
-                  <td className="py-2">{p.averageCost.toFixed(2)}</td><td className="py-2">{p.sellingPrice.toFixed(2)}</td>
+                  <td className="py-2">{p.currentStock}</td><td className="py-2">{p.minimumStock}</td><td className="py-2">{money(p.sellingPrice)}</td>
                   <td className="py-2"><Badge variant={p.status === 'active' ? 'success' : 'default'}>{p.status}</Badge></td>
-                  <td className="py-2"><Button size="sm" variant="secondary">View</Button></td>
+                  <td className="py-2"><div className="flex gap-1">
+                    <Button size="sm" variant="secondary" onClick={() => setViewing(p)}>View</Button>
+                    <Button size="sm" variant="secondary" onClick={() => { setEditing(p); setForm({ name: p.name, code: p.code, category: p.category, description: p.description ?? '', unit: p.unit, bagWeightKg: p.bagWeightKg ? String(p.bagWeightKg) : '', minimumStock: String(p.minimumStock), sellingPrice: String(p.sellingPrice) }); setErrors({}) }}>Edit</Button>
+                    {p.status === 'active' ? <Button size="sm" variant="ghost" onClick={() => setDeactivating(p)}>Deactivate</Button> : <Button size="sm" variant="secondary" onClick={() => updateStatus(p, 'active')}>Activate</Button>}
+                  </div></td>
                 </tr>
               ))}
             </tbody>
@@ -85,6 +169,70 @@ export default function ProductListPage() {
           </div>
         </div>
       </Card>
+
+      {showAdd && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true">
+          <div className="w-full max-w-2xl rounded-lg border border-border bg-surface p-4">
+            <h2 className="mb-3 text-lg font-semibold">Add Product</h2>
+            <div className="max-h-[70vh] overflow-y-auto">{formFields}</div>
+            <div className="mt-4 flex justify-end gap-2">
+              <Button variant="secondary" onClick={() => setShowAdd(false)}>Cancel</Button>
+              <Button onClick={handleCreate}>Create Product</Button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {editing && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true">
+          <div className="w-full max-w-2xl rounded-lg border border-border bg-surface p-4">
+            <h2 className="mb-3 text-lg font-semibold">Edit Product</h2>
+            <div className="max-h-[70vh] overflow-y-auto">{formFields}</div>
+            <div className="mt-4 flex justify-end gap-2">
+              <Button variant="secondary" onClick={() => setEditing(null)}>Cancel</Button>
+              <Button onClick={handleEdit}>Save Changes</Button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {viewing && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true">
+          <div className="w-full max-w-lg rounded-lg border border-border bg-surface p-4">
+            <h2 className="mb-3 text-lg font-semibold">Product Details</h2>
+            <div className="space-y-1 text-sm">
+              <p><span className="font-medium">Name:</span> {viewing.name}</p>
+              <p><span className="font-medium">Code:</span> {viewing.code}</p>
+              <p><span className="font-medium">Category:</span> {viewing.category}</p>
+              <p><span className="font-medium">Unit:</span> {viewing.unit}</p>
+              <p><span className="font-medium">Description:</span> {viewing.description || '-'}</p>
+              <p><span className="font-medium">Current stock:</span> {viewing.currentStock}</p>
+              <p><span className="font-medium">Minimum stock:</span> {viewing.minimumStock}</p>
+              <p><span className="font-medium">Selling price:</span> {money(viewing.sellingPrice)} ETB</p>
+              <p><span className="font-medium">Average cost:</span> {money(viewing.averageCost)} ETB</p>
+              <p><span className="font-medium">Status:</span> {viewing.status}</p>
+            </div>
+            <h3 className="mt-3 text-sm font-semibold">Selling price history</h3>
+            <ul className="mt-1 space-y-1 text-sm">
+              {viewing.priceHistory.map((h, i) => <li key={i}>{h.effectiveDate}: {money(h.price)} ETB</li>)}
+            </ul>
+            <div className="mt-4 flex justify-end"><Button variant="secondary" onClick={() => setViewing(null)}>Close</Button></div>
+          </div>
+        </div>
+      )}
+
+      {deactivating && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true">
+          <div className="w-full max-w-md rounded-lg border border-border bg-surface p-4">
+            <h2 className="mb-3 text-lg font-semibold">Deactivate Product</h2>
+            <p className="text-sm">Do you want to deactivate {deactivating.name}? Existing records remain.</p>
+            <div className="mt-4 flex justify-end gap-2">
+              <Button variant="secondary" onClick={() => setDeactivating(null)}>Cancel</Button>
+              <Button onClick={() => updateStatus(deactivating, 'inactive')}>Deactivate</Button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
