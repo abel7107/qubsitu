@@ -23,6 +23,7 @@ import CustomersPage from '../features/parties/pages/CustomersPage'
 import SuppliersPage from '../features/parties/pages/SuppliersPage'
 import PartyProfilePage from '../features/parties/pages/PartyProfilePage'
 import StoreManagerDashboardPage from '../features/dashboard/store-manager/StoreManagerDashboardPage'
+import ExpenseRecordsPage from '../features/expenses/ExpenseRecordsPage'
 
 const routes = [
   { path: '/', title: 'Overview' },
@@ -31,7 +32,6 @@ const routes = [
   { path: '/suppliers', title: 'Suppliers' },
   { path: '/returns', title: 'Returns' },
   { path: '/payments', title: 'Payments' },
-  { path: '/expenses', title: 'Expenses' },
   { path: '/employees', title: 'Employees' },
   { path: '/reports', title: 'Reports' },
   { path: '/notifications', title: 'Notifications' },
@@ -52,6 +52,7 @@ export const router = createBrowserRouter([
       { path: 'purchases/farmers', element: <FarmerPurchasesPage /> },
       { path: 'purchases/suppliers', element: <SupplierPurchasesPage /> },
       { path: 'purchases/history', element: <PurchaseHistoryPage /> },
+      { path: 'expenses', element: <ExpenseRecordsPage /> },
       { path: 'purchases', element: <Navigate to='/purchases/history' replace /> },
       { path: 'inventory', element: <InventoryOverviewPage /> },
       { path: 'inventory/:productId', element: <InventoryDetailsPage /> },
