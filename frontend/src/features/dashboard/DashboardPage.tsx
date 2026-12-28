@@ -3,6 +3,10 @@ import {
 } from 'lucide-react'
 import { Badge, Card } from '../../components/ui'
 import { kpis, lowStock, approvals, recentTransactions } from './data/demoData'
+import { sales } from '../sales/data/demoData'
+import { purchases } from '../purchases/data/demoData'
+import { initialExpenses } from '../expenses/data/demoData'
+import { inventory } from '../inventory/data/demoData'
 
 const icons = [Users, UserCircle, Truck, Package, Warehouse, Receipt, ShoppingCart, CreditCard]
 
@@ -105,6 +109,62 @@ export default function DashboardPage() {
         <p className="text-sm text-text-secondary">
           Visualization of sales, purchases, and expenses will be added when charting is introduced. Current figures are demonstration data only.
         </p>
+      </Card>
+
+      <div className="flex flex-wrap gap-4 [&>*]:flex-1 [&>*]:min-w-0">
+        <Card className="p-4">
+          <h2 className="mb-3 text-base font-semibold text-text-primary">Sales Overview</h2>
+          <div className="flex h-32 items-end gap-2">
+            {sales.map((s) => (
+              <div key={s.id} className="flex-1 rounded-t bg-primary" style={{ height: `${Math.max(8, (s.total / 7000) * 100)}%` }} title={`${s.reference}: ${s.total.toFixed(2)} ETB`} />
+            ))}
+          </div>
+        </Card>
+        <Card className="p-4">
+          <h2 className="mb-3 text-base font-semibold text-text-primary">Purchases vs Expenses</h2>
+          <div className="flex h-32 items-end gap-2">
+            {purchases.map((p) => (
+              <div key={p.id} className="flex-1 rounded-t bg-accent" style={{ height: `${Math.max(8, (p.total / 150000) * 100)}%` }} title={`Purchase ${p.reference}: ${p.total.toFixed(2)}`} />
+            ))}
+            {initialExpenses.filter((e) => e.status === 'Approved').map((e) => (
+              <div key={e.id} className="flex-1 rounded-t bg-error" style={{ height: `${Math.max(8, (e.amount / 50000) * 100)}%` }} title={`Expense ${e.title}: ${e.amount.toFixed(2)}`} />
+            ))}
+          </div>
+        </Card>
+      </div>
+
+      <div className="flex flex-wrap gap-4 [&>*]:flex-1 [&>*]:min-w-0">
+        <Card className="p-4">
+          <h2 className="mb-3 text-base font-semibold text-text-primary">Payment Status</h2>
+          <div className="flex items-center gap-4">
+            <div className="h-24 w-24 rounded-full" style={{ background: 'conic-gradient(#173F35 0% 60%, #D6A84B 60% 85%, #B33A3A 85% 100%)' }} />
+            <div className="text-sm space-y-1">
+              <p>Paid: 60%</p>
+              <p>Partially paid: 25%</p>
+              <p>Outstanding: 15%</p>
+            </div>
+          </div>
+        </Card>
+        <Card className="p-4">
+          <h2 className="mb-3 text-base font-semibold text-text-primary">Top-Selling Products</h2>
+          <div className="space-y-2">
+            {inventory.slice(0,5).map((i) => (
+              <div key={i.productId} className="flex items-center gap-2">
+                <span className="w-28 truncate text-sm">{i.name}</span>
+                <div className="h-2 flex-1 rounded bg-background"><div className="h-2 rounded bg-primary" style={{ width: `${Math.min(100, i.currentStock * 2)}%` }} /></div>
+              </div>
+            ))}
+          </div>
+        </Card>
+      </div>
+
+      <Card className="p-4">
+        <h2 className="mb-3 text-base font-semibold text-text-primary">Stock Movement</h2>
+        <div className="flex h-24 items-end gap-2">
+          {inventory.map((i) => (
+            <div key={i.productId} className="flex-1 rounded-t bg-primary/70" style={{ height: `${Math.max(8, (i.currentStock / 60) * 100)}%` }} title={`${i.name}: ${i.currentStock}`} />
+          ))}
+        </div>
       </Card>
     </div>
   )
