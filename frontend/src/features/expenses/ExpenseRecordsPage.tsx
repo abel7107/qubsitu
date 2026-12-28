@@ -19,6 +19,7 @@ export default function ExpenseRecordsPage() {
   const [role, setRole] = useState<'Manager' | 'Owner' | 'Employee'>('Manager')
   const [showCreate, setShowCreate] = useState(false)
   const [showDetail, setShowDetail] = useState<Expense | null>(null)
+  const [reversalExpense, setReversalExpense] = useState<Expense | null>(null)
   const [confirm, setConfirm] = useState<{ expense: Expense; action: 'approve' | 'reject' | 'cancel'; reason?: string } | null>(null)
 
   const [form, setForm] = useState({ title: '', category: categories[0], amount: '', date: new Date().toISOString().slice(0, 10), paymentMethod: 'Cash' as PaymentMethod, description: '', receipt: false })
@@ -169,8 +170,33 @@ export default function ExpenseRecordsPage() {
                 <Button variant="secondary" onClick={() => setConfirm({ expense: showDetail, action: 'reject' })}>Reject</Button>
               </>}
               {canCancel(showDetail) && <Button variant="secondary" onClick={() => setConfirm({ expense: showDetail, action: 'cancel' })}>Cancel</Button>}
+              {showDetail.status !== 'Cancelled' && <Button variant="secondary" onClick={() => setReversalExpense(showDetail)}>Request Reversal</Button>}
             </div>
             <div className="mt-4 flex justify-end"><Button variant="secondary" onClick={() => setShowDetail(null)}>Close</Button></div>
+          </div>
+        </div>
+      )}
+
+
+      {reversalExpense && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true">
+          <div className="w-full max-w-lg rounded-lg border border-border bg-surface p-4">
+            <h2 className="mb-3 text-lg font-semibold">Request Reversal</h2>
+            <div className="space-y-2 text-sm">
+              <p><span className="font-medium">Original expense:</span> {reversalExpense.title} ({reversalExpense.category})</p>
+              <p><span className="font-medium">Amount:</span> {money(reversalExpense.amount)} ETB</p>
+              <p><span className="font-medium">Payment method:</span> {reversalExpense.paymentMethod}</p>
+              <p><span className="font-medium">Date:</span> {reversalExpense.date}</p>
+              <p><span className="font-medium">Previously reversed:</span> No</p>
+            </div>
+            <div className="mt-3 space-y-2">
+              <Input placeholder="Reason for reversal" />
+              <Input placeholder="Additional explanation" />
+              <Button>Submit reversal request</Button>
+            </div>
+            <div className="mt-4 flex gap-2">
+              <Button variant="secondary" onClick={() => setReversalExpense(null)}>Close</Button>
+            </div>
           </div>
         </div>
       )}

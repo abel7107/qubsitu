@@ -5,6 +5,8 @@ import type { Sale } from '../types'
 
 export default function SalesListPage() {
   const [items] = useState<Sale[]>(initial)
+  const [role, setRole] = useState('Seller')
+  const [returnSale, setReturnSale] = useState<Sale | null>(null)
   const [query, setQuery] = useState('')
   const [status, setStatus] = useState('all')
   const [payment, setPayment] = useState('all')
@@ -26,7 +28,7 @@ export default function SalesListPage() {
     <div className="space-y-4">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div><h1 className="text-2xl font-semibold text-text-primary">Sales</h1><p className="text-text-secondary">Demo data</p></div>
-        <Button>New sale</Button>
+        <div className="flex items-center gap-2"><select className="h-10 rounded-md border border-border bg-surface px-3 text-sm" value={role} onChange={(e) => setRole(e.target.value)}><option>Seller</option><option>Manager</option><option>Cashier</option></select><Button>New sale</Button></div>
       </div>
       <Card className="p-4">
         <div className="mb-4 flex flex-col gap-2 md:flex-row">
@@ -63,7 +65,7 @@ export default function SalesListPage() {
                   <td className="py-2"><Badge variant={s.saleStatus === 'Completed' ? 'success' : 'default'}>{s.saleStatus}</Badge></td>
                   <td className="py-2"><Badge variant={s.paymentStatus === 'Paid' ? 'success' : s.paymentStatus === 'Partially Paid' ? 'warning' : 'error'}>{s.paymentStatus}</Badge></td>
                   <td className="py-2">{s.createdBy}</td>
-                  <td className="py-2"><Button size="sm" variant="secondary">View</Button></td>
+                  <td className="py-2"><div className="flex gap-1"><Button size="sm" variant="secondary">View</Button>{s.saleStatus !== 'Cancelled' && <Button size="sm" variant="ghost" onClick={() => setReturnSale(s)}>Return</Button>}</div></td>
                 </tr>
               ))}
             </tbody>
@@ -77,6 +79,32 @@ export default function SalesListPage() {
           </div>
         </div>
       </Card>
+
+      {returnSale && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true">
+          <div className="w-full max-w-lg rounded-lg border border-border bg-surface p-4">
+            <h2 className="mb-3 text-lg font-semibold">Return</h2>
+            <div className="space-y-2 text-sm">
+              <p><span className="font-medium">Original sale:</span> {returnSale.reference}</p>
+              <p><span className="font-medium">Customer:</span> {returnSale.customerName} ({returnSale.customerType})</p>
+              <p><span className="font-medium">Items:</span> {returnSale.items.map((i) => `${i.productName} (${i.productCode})`).join(', ')}</p>
+              <p><span className="font-medium">Previously returned:</span> 0</p>
+            </div>
+            <div className="mt-3 space-y-2">
+              <Input placeholder="Return reason" />
+              <Input placeholder="Additional notes" />
+              <div className="flex gap-2">
+                <select className="h-10 flex-1 rounded-md border border-border bg-surface px-3 text-sm"><option>Usable</option><option>Damaged but Repairable</option><option>Unusable</option></select>
+                <Button>Submit return request</Button>
+              </div>
+            </div>
+            <div className="mt-4 flex gap-2">
+              {role !== 'Seller' && <><Button onClick={() => setReturnSale(null)}>Approve</Button><Button variant="secondary" onClick={() => setReturnSale(null)}>Reject</Button></>}
+              <Button variant="secondary" onClick={() => setReturnSale(null)}>Close</Button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
