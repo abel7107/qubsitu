@@ -133,10 +133,43 @@ export default function EmployeeManagementPage() {
 
       {showAdd && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true">
-          <div className="w-full max-w-2xl rounded-lg border border-border bg-surface p-4">
-            <h2 className="mb-3 text-lg font-semibold">Add Employee</h2>
-            <div className="max-h-[70vh] overflow-y-auto">{formFields}</div>
-            <div className="mt-4 flex justify-end gap-2">
+          <div className="w-full max-w-[760px] rounded-2xl border border-border bg-surface p-6 shadow-lg">
+            <div className="mb-4 flex items-start justify-between">
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                  <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="8.5" cy="7" r="4" /><line x1="20" y1="8" x2="20" y2="14" /><line x1="23" y1="11" x2="17" y2="11" /></svg>
+                </div>
+                <div>
+                  <h2 className="text-lg font-semibold text-text-primary">Add New Employee</h2>
+                  <p className="text-sm text-text-secondary">Register an employee and configure their system access.</p>
+                </div>
+              </div>
+              <button type="button" onClick={() => setShowAdd(false)} className="text-text-secondary hover:text-text-primary" aria-label="Close">✕</button>
+            </div>
+            <div className="max-h-[65vh] space-y-5 overflow-y-auto pr-1">
+              <section className="space-y-3">
+                <h3 className="text-sm font-semibold text-text-primary">Personal Information</h3>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div><label className="mb-1 block text-sm font-medium text-text-primary">Full name</label><Input value={form.fullName} onChange={(e) => setForm({ ...form, fullName: e.target.value })} />{errors.fullName && <p className="text-sm text-error">{errors.fullName}</p>}</div>
+                  <div><label className="mb-1 block text-sm font-medium text-text-primary">Phone</label><Input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />{errors.phone && <p className="text-sm text-error">{errors.phone}</p>}</div>
+                  <div><label className="mb-1 block text-sm font-medium text-text-primary">Email</label><Input value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />{errors.email && <p className="text-sm text-error">{errors.email}</p>}</div>
+                  <div><label className="mb-1 block text-sm font-medium text-text-primary">Address</label><Input value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} /></div>
+                </div>
+              </section>
+              <section className="space-y-3">
+                <h3 className="text-sm font-semibold text-text-primary">Employment Information</h3>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div><label className="mb-1 block text-sm font-medium text-text-primary">Employee ID</label><Input value={form.employeeId} onChange={(e) => setForm({ ...form, employeeId: e.target.value })} /></div>
+                  <div><label className="mb-1 block text-sm font-medium text-text-primary">Assigned Role</label><Select value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value as EmployeeRole })}>{roles.map((r) => <option key={r}>{r}</option>)}</Select></div>
+                  <div><label className="mb-1 block text-sm font-medium text-text-primary">Employment Status</label><Select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value as EmployeeStatus })}><option value="active">Active</option><option value="inactive">Inactive</option></Select></div>
+                </div>
+              </section>
+              <section className="space-y-3">
+                <h3 className="text-sm font-semibold text-text-primary">Account Information</h3>
+                <p className="text-sm text-text-secondary">Login identity and password reset are handled by the authentication backend.</p>
+              </section>
+            </div>
+            <div className="mt-4 flex justify-end gap-2 border-t border-border pt-4">
               <Button variant="secondary" onClick={() => setShowAdd(false)}>Cancel</Button>
               <Button onClick={handleCreate}>Create Employee</Button>
             </div>
