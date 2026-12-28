@@ -22,16 +22,16 @@ export default function DashboardPage() {
         <p className="text-sm text-text-secondary">{today}</p>
       </div>
 
-      <div className="flex flex-wrap gap-4 [&>*]:flex-1 [&>*]:min-w-0">
+      <div className="kpi-grid flex flex-wrap gap-3">
         {kpis.map((kpi, i) => {
           const Icon = icons[i]
           return (
-            <Card key={kpi.label} className="flex min-h-[112px] flex-col justify-between p-4">
+            <Card key={kpi.label} className="flex min-h-[112px] flex-col justify-between p-4 min-w-0">
               <div className="flex items-center justify-between">
-                <p className="text-sm font-medium text-text-secondary">{kpi.label}</p>
+                <p className="text-sm font-medium text-text-secondary break-words">{kpi.label}</p>
                 <Icon className="h-5 w-5 text-primary" />
               </div>
-              <p className="mt-3 text-2xl font-semibold text-text-primary">{kpi.value}</p>
+              <p className="mt-3 text-2xl font-semibold text-text-primary break-words">{kpi.value}</p>
             </Card>
           )
         })}
