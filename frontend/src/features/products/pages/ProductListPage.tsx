@@ -172,10 +172,72 @@ export default function ProductListPage() {
 
       {showAdd && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true">
-          <div className="w-full max-w-2xl rounded-lg border border-border bg-surface p-4">
-            <h2 className="mb-3 text-lg font-semibold">Add Product</h2>
-            <div className="max-h-[70vh] overflow-y-auto">{formFields}</div>
-            <div className="mt-4 flex justify-end gap-2">
+          <div className="w-full max-w-[800px] rounded-2xl border border-border bg-surface p-6 shadow-lg">
+            <div className="mb-4 flex items-start justify-between">
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                  <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 5v14M5 12h14" /></svg>
+                </div>
+                <div>
+                  <h2 className="text-lg font-semibold text-text-primary">Add New Product</h2>
+                  <p className="text-sm text-text-secondary">Register a new product in your cooperative inventory.</p>
+                </div>
+              </div>
+              <button type="button" onClick={() => setShowAdd(false)} className="text-text-secondary hover:text-text-primary" aria-label="Close">✕</button>
+            </div>
+            <div className="max-h-[65vh] space-y-5 overflow-y-auto pr-1">
+              <section className="space-y-3">
+                <h3 className="text-sm font-semibold text-text-primary">Product Information</h3>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div>
+                    <label className="mb-1 block text-sm font-medium text-text-primary">Product Name</label>
+                    <Input placeholder="Product name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+                    {errors.name && <p className="text-sm text-error">{errors.name}</p>}
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-sm font-medium text-text-primary">Product Code / SKU</label>
+                    <Input placeholder="Product code / SKU" value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} />
+                    {errors.code && <p className="text-sm text-error">{errors.code}</p>}
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-sm font-medium text-text-primary">Category</label>
+                    <Select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value as ProductCategory })}>{categories.map((c) => <option key={c}>{c}</option>)}</Select>
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-sm font-medium text-text-primary">Unit</label>
+                    <Select value={form.unit} onChange={(e) => setForm({ ...form, unit: e.target.value as ProductUnit })}>{units.map((u) => <option key={u}>{u}</option>)}</Select>
+                  </div>
+                </div>
+              </section>
+              <section className="space-y-3">
+                <h3 className="text-sm font-semibold text-text-primary">Inventory Settings</h3>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div>
+                    <label className="mb-1 block text-sm font-medium text-text-primary">Bag Weight (kg)</label>
+                    <Input type="number" step="0.01" placeholder="Bag weight (kg)" value={form.bagWeightKg} onChange={(e) => setForm({ ...form, bagWeightKg: e.target.value })} />
+                    {errors.bagWeightKg && <p className="text-sm text-error">{errors.bagWeightKg}</p>}
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-sm font-medium text-text-primary">Minimum Stock</label>
+                    <Input type="number" step="0.01" placeholder="Minimum stock" value={form.minimumStock} onChange={(e) => setForm({ ...form, minimumStock: e.target.value })} />
+                    {errors.minimumStock && <p className="text-sm text-error">{errors.minimumStock}</p>}
+                  </div>
+                </div>
+              </section>
+              <section className="space-y-3">
+                <h3 className="text-sm font-semibold text-text-primary">Pricing Information</h3>
+                <div>
+                  <label className="mb-1 block text-sm font-medium text-text-primary">Selling Price (ETB)</label>
+                  <Input type="number" step="0.01" placeholder="Selling price (ETB)" value={form.sellingPrice} onChange={(e) => setForm({ ...form, sellingPrice: e.target.value })} />
+                  {errors.sellingPrice && <p className="text-sm text-error">{errors.sellingPrice}</p>}
+                </div>
+              </section>
+              <section className="space-y-3">
+                <h3 className="text-sm font-semibold text-text-primary">Description</h3>
+                <Textarea placeholder="Description" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
+              </section>
+            </div>
+            <div className="mt-4 flex justify-end gap-2 border-t border-border pt-4">
               <Button variant="secondary" onClick={() => setShowAdd(false)}>Cancel</Button>
               <Button onClick={handleCreate}>Create Product</Button>
             </div>
