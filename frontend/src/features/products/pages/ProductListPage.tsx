@@ -306,25 +306,80 @@ export default function ProductListPage() {
 
       {viewing && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true">
-          <div className="w-full max-w-lg rounded-lg border border-border bg-surface p-4">
-            <h2 className="mb-3 text-lg font-semibold">Product Details</h2>
-            <div className="space-y-1 text-sm">
-              <p><span className="font-medium">Name:</span> {viewing.name}</p>
-              <p><span className="font-medium">Code:</span> {viewing.code}</p>
-              <p><span className="font-medium">Category:</span> {viewing.category}</p>
-              <p><span className="font-medium">Unit:</span> {viewing.unit}</p>
-              <p><span className="font-medium">Description:</span> {viewing.description || '-'}</p>
-              <p><span className="font-medium">Current stock:</span> {viewing.currentStock}</p>
-              <p><span className="font-medium">Minimum stock:</span> {viewing.minimumStock}</p>
-              <p><span className="font-medium">Selling price:</span> {money(viewing.sellingPrice)} ETB</p>
-              <p><span className="font-medium">Average cost:</span> {money(viewing.averageCost)} ETB</p>
-              <p><span className="font-medium">Status:</span> {viewing.status}</p>
+          <div className="w-full max-w-[800px] rounded-2xl border border-border bg-surface p-6 shadow-lg">
+            <div className="mb-4 flex items-start justify-between">
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                  <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" /></svg>
+                </div>
+                <div>
+                  <h2 className="text-lg font-semibold text-text-primary">{viewing.name}</h2>
+                  <p className="text-sm text-text-secondary">{viewing.code}</p>
+                  <div className="mt-1 flex gap-2">
+                    <Badge variant="default">{viewing.category}</Badge>
+                    <Badge variant={viewing.status === 'active' ? 'success' : 'default'}>{viewing.status}</Badge>
+                  </div>
+                </div>
+              </div>
+              <button type="button" onClick={() => setViewing(null)} className="text-text-secondary hover:text-text-primary" aria-label="Close">✕</button>
             </div>
-            <h3 className="mt-3 text-sm font-semibold">Selling price history</h3>
-            <ul className="mt-1 space-y-1 text-sm">
-              {viewing.priceHistory.map((h, i) => <li key={i}>{h.effectiveDate}: {money(h.price)} ETB</li>)}
-            </ul>
-            <div className="mt-4 flex justify-end"><Button variant="secondary" onClick={() => setViewing(null)}>Close</Button></div>
+            <div className="max-h-[65vh] space-y-5 overflow-y-auto pr-1">
+              <section className="space-y-2">
+                <h3 className="text-sm font-semibold text-text-primary">Product Information</h3>
+                <div className="grid gap-2 sm:grid-cols-2 text-sm">
+                  <p><span className="font-medium">Name:</span> {viewing.name}</p>
+                  <p><span className="font-medium">Code:</span> {viewing.code}</p>
+                  <p><span className="font-medium">Category:</span> {viewing.category}</p>
+                  <p><span className="font-medium">Status:</span> {viewing.status}</p>
+                </div>
+              </section>
+              <section className="space-y-2">
+                <h3 className="text-sm font-semibold text-text-primary">Measurement & Units</h3>
+                <div className="grid gap-2 sm:grid-cols-2 text-sm">
+                  <p><span className="font-medium">Base unit:</span> {viewing.unit}</p>
+                  <p><span className="font-medium">Bag weight:</span> {viewing.bagWeightKg ? `${viewing.bagWeightKg} kg` : '-'}</p>
+                </div>
+              </section>
+              <section className="space-y-2">
+                <h3 className="text-sm font-semibold text-text-primary">Inventory Summary</h3>
+                <div className="grid gap-2 sm:grid-cols-2 text-sm">
+                  <p><span className="font-medium">Current stock:</span> {viewing.currentStock}</p>
+                  <p><span className="font-medium">Minimum stock:</span> {viewing.minimumStock}</p>
+                  <p><span className="font-medium">Stock status:</span> {viewing.currentStock <= 0 ? 'Out of Stock' : viewing.currentStock <= viewing.minimumStock ? 'Low Stock' : 'In Stock'}</p>
+                  <p><span className="font-medium">Weighted Average Cost:</span> {money(viewing.averageCost)} ETB</p>
+                </div>
+              </section>
+              <section className="space-y-2">
+                <h3 className="text-sm font-semibold text-text-primary">Pricing Information</h3>
+                <div className="grid gap-2 sm:grid-cols-2 text-sm">
+                  <p><span className="font-medium">Selling price:</span> {money(viewing.sellingPrice)} ETB</p>
+                  <p><span className="font-medium">Currency:</span> ETB</p>
+                </div>
+              </section>
+              <section className="space-y-2">
+                <h3 className="text-sm font-semibold text-text-primary">Selling Price History</h3>
+                <div className="overflow-x-auto">
+                  <table className="min-w-[360px] w-full text-sm">
+                    <thead className="border-b border-border text-left text-text-secondary">
+                      <tr><th className="py-2">Effective date</th><th className="py-2">Price (ETB)</th></tr>
+                    </thead>
+                    <tbody>
+                      {viewing.priceHistory.map((h, i) => (
+                        <tr key={i} className="border-b border-border"><td className="py-2">{h.effectiveDate}</td><td className="py-2">{money(h.price)}</td></tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+              <section className="space-y-2">
+                <h3 className="text-sm font-semibold text-text-primary">Description</h3>
+                <p className="text-sm text-text-secondary">{viewing.description || 'No description provided.'}</p>
+              </section>
+            </div>
+            <div className="mt-4 flex justify-end gap-2 border-t border-border pt-4">
+              <Button variant="secondary" onClick={() => setViewing(null)}>Close</Button>
+              {role === 'Manager' && <Button onClick={() => { setViewing(null); setEditing(viewing); setForm({ name: viewing.name, code: viewing.code, category: viewing.category, description: viewing.description ?? '', unit: viewing.unit, bagWeightKg: viewing.bagWeightKg ? String(viewing.bagWeightKg) : '', minimumStock: String(viewing.minimumStock), sellingPrice: String(viewing.sellingPrice) }); setErrors({}) }}>Edit Product</Button>}
+            </div>
           </div>
         </div>
       )}
