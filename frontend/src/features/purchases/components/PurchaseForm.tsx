@@ -86,6 +86,7 @@ export default function PurchaseForm() {
   }
 
   return (
+    <>
     <div className="max-h-[65vh] space-y-4 overflow-y-auto pr-1">
       <div className="grid gap-3 sm:grid-cols-2">
           <label className="space-y-1 text-sm font-medium">
@@ -179,6 +180,6 @@ export default function PurchaseForm() {
           {saving ? 'Saving…' : 'Submit purchase'}
         </Button>
       </div>
-    </div>
+    </>
   )
 }
