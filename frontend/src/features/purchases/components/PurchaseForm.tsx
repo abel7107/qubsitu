@@ -86,48 +86,45 @@ export default function PurchaseForm() {
   }
 
   return (
-    <div className="space-y-6">
-      <Card className="space-y-4 p-4">
-        <div className="flex items-center justify-between">
-          <div>
-            <h2 className="text-base font-semibold text-text-primary">Seller Information</h2>
-            <p className="text-xs text-text-secondary">Choose a registered party or enter an unregistered seller.</p>
-          </div>
-        </div>
-        <label className="block space-y-1 text-sm font-medium">
-          Seller source
-          <Select value={sellerSource} onChange={(event) => setSellerSource(event.target.value as typeof sellerSource)}>
-            <option value="UNREGISTERED_SELLER">Unregistered seller</option>
-            <option value="REGISTERED_PARTY">Registered Party</option>
-          </Select>
-        </label>
-
-        {sellerSource === 'REGISTERED_PARTY' ? (
-          <div className="grid gap-3 md:grid-cols-2">
-            <label className="space-y-1 text-sm font-medium">
-              Search Parties
-              <Input value={partySearch} onChange={(event) => setPartySearch(event.target.value)} placeholder="Search by name or phone" />
-            </label>
-            <label className="space-y-1 text-sm font-medium">
-              Registered seller
-              <Select value={partyId} onChange={(event) => setPartyId(event.target.value)}>
-                <option value="">Select a Party</option>
-                {parties.map((party) => <option key={party.id} value={party.id}>{party.name} · {party.phone}</option>)}
-              </Select>
-            </label>
-          </div>
-        ) : (
-          <div className="grid gap-3 md:grid-cols-3">
-            <label className="space-y-1 text-sm font-medium">Seller name<Input value={sellerName} onChange={(event) => setSellerName(event.target.value)} placeholder="Full name" /></label>
-            <label className="space-y-1 text-sm font-medium">Phone<Input value={sellerPhone} onChange={(event) => setSellerPhone(event.target.value)} placeholder="Phone number" /></label>
-            <label className="space-y-1 text-sm font-medium">Address<Input value={sellerAddress} onChange={(event) => setSellerAddress(event.target.value)} placeholder="Address" /></label>
-          </div>
-        )}
-      </Card>
-
-      <Card className="space-y-4 p-4">
-        <h2 className="text-base font-semibold text-text-primary">Purchase Information</h2>
-        <div className="grid gap-3 md:grid-cols-2">
+    <div className="max-h-[65vh] space-y-4 overflow-y-auto pr-1">
+      <div className="grid gap-3 sm:grid-cols-2">
+          <label className="space-y-1 text-sm font-medium">
+            Seller source
+            <Select value={sellerSource} onChange={(event) => setSellerSource(event.target.value as typeof sellerSource)}>
+              <option value="UNREGISTERED_SELLER">Unregistered seller</option>
+              <option value="REGISTERED_PARTY">Registered Party</option>
+            </Select>
+          </label>
+          {sellerSource === 'REGISTERED_PARTY' ? (
+            <>
+              <label className="space-y-1 text-sm font-medium">
+                Search Parties
+                <Input value={partySearch} onChange={(event) => setPartySearch(event.target.value)} placeholder="Search by name or phone" />
+              </label>
+              <label className="space-y-1 text-sm font-medium">
+                Registered seller
+                <Select value={partyId} onChange={(event) => setPartyId(event.target.value)}>
+                  <option value="">Select a Party</option>
+                  {parties.map((party) => <option key={party.id} value={party.id}>{party.name} · {party.phone}</option>)}
+                </Select>
+              </label>
+            </>
+          ) : (
+            <>
+              <label className="space-y-1 text-sm font-medium">
+                Seller name
+                <Input value={sellerName} onChange={(event) => setSellerName(event.target.value)} placeholder="Full name" />
+              </label>
+              <label className="space-y-1 text-sm font-medium">
+                Phone
+                <Input value={sellerPhone} onChange={(event) => setSellerPhone(event.target.value)} placeholder="Phone number" />
+              </label>
+              <label className="space-y-1 text-sm font-medium">
+                Address
+                <Input value={sellerAddress} onChange={(event) => setSellerAddress(event.target.value)} placeholder="Address" />
+              </label>
+            </>
+          )}
           <label className="space-y-1 text-sm font-medium">
             Purchase date
             <Input type="date" value={purchaseDate} onChange={(event) => setPurchaseDate(event.target.value)} />
@@ -141,21 +138,20 @@ export default function PurchaseForm() {
           Notes
           <Textarea value={notes} onChange={(event) => setNotes(event.target.value)} placeholder="Optional notes" />
         </label>
-      </Card>
 
-      <Card className="space-y-4 p-4">
-        <div className="flex items-center justify-between">
-          <h2 className="text-base font-semibold text-text-primary">Purchase Items</h2>
-          <span className="text-sm text-text-secondary">{items.length} item{items.length !== 1 ? 's' : ''}</span>
-        </div>
-
-        <div className="space-y-3">
-          {items.map((item, index) => (
-            <div key={index} className="grid gap-3 rounded-lg border border-border bg-background p-4 md:grid-cols-[2fr_1fr_1fr_1fr_auto]">
-              <ProductPicker
-                selected={item.product}
-                onSelect={(product) => setItems((current) => current.map((row, rowIndex) => rowIndex === index ? { ...row, product } : row))}
-              />
+        {items.map((item, index) => (
+          <div key={index} className="space-y-3 rounded-lg border border-border bg-background p-3">
+            <div className="flex items-center justify-between">
+              <span className="text-sm font-medium text-text-primary">Item {index + 1}</span>
+              <Button variant="ghost" size="sm" onClick={() => setItems((current) => current.filter((_, rowIndex) => rowIndex !== index))} disabled={items.length === 1}>
+                Remove
+              </Button>
+            </div>
+            <ProductPicker
+              selected={item.product}
+              onSelect={(product) => setItems((current) => current.map((row, rowIndex) => rowIndex === index ? { ...row, product } : row))}
+            />
+            <div className="grid gap-3 sm:grid-cols-3">
               <label className="space-y-1 text-sm font-medium">
                 Quantity
                 <Input type="number" min="0.001" step="0.001" value={item.quantity} onChange={(event) => setItems((current) => current.map((row, rowIndex) => rowIndex === index ? { ...row, quantity: event.target.value } : row))} />
@@ -164,36 +160,25 @@ export default function PurchaseForm() {
                 Unit cost
                 <Input type="number" min="0" step="0.01" value={item.unitCost} onChange={(event) => setItems((current) => current.map((row, rowIndex) => rowIndex === index ? { ...row, unitCost: event.target.value } : row))} />
               </label>
-              <div className="text-sm">
-                <span className="block font-medium">Line total</span>
+              <div className="space-y-1 text-sm font-medium">
+                Line total
                 <p className="mt-2 font-medium">{(Number(item.quantity) * Number(item.unitCost) || 0).toFixed(2)} ETB</p>
               </div>
-              <div className="flex items-end">
-                <Button variant="ghost" size="sm" onClick={() => setItems((current) => current.filter((_, rowIndex) => rowIndex !== index))} disabled={items.length === 1}>
-                  Remove
-                </Button>
-              </div>
             </div>
-          ))}
-        </div>
+          </div>
+        ))}
 
         <Button variant="secondary" size="sm" onClick={() => setItems((current) => [...current, { product: null, quantity: '', unitCost: '' }])}>
           + Add item
         </Button>
-      </Card>
 
-      <Card className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <p className="text-sm text-text-secondary">Subtotal / Total</p>
-          <p className="text-xl font-semibold text-text-primary">{subtotal.toFixed(2)} ETB</p>
-        </div>
-        <div className="flex flex-col items-end gap-2">
-          {error && <p role="alert" className="text-sm text-error">{error}</p>}
-          <Button disabled={saving} onClick={() => void submit()} size="lg">
-            {saving ? 'Saving…' : 'Submit purchase'}
-          </Button>
-        </div>
-      </Card>
+        {error && <p role="alert" className="text-sm text-error">{error}</p>}
+      </div>
+      <div className="mt-4 flex justify-end gap-2 border-t border-border pt-4">
+        <Button disabled={saving} onClick={() => void submit()}>
+          {saving ? 'Saving…' : 'Submit purchase'}
+        </Button>
+      </div>
     </div>
   )
 }
