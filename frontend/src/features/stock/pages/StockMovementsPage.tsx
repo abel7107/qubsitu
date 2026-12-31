@@ -193,21 +193,27 @@ export default function StockMovementsPage() {
 
       <Card className="p-4">
         <div className="overflow-x-auto">
-          <table className="min-w-[1430px] w-full table-fixed text-sm">
+          <table className="w-full min-w-[1540px] table-fixed text-sm">
             <colgroup>
-              <col className="w-[120px]" /><col className="w-[100px]" />
-              <col className="w-[230px]" /><col className="w-[130px]" />
-              <col className="w-[90px]" /><col className="w-[90px]" />
-              <col className="w-[110px]" /><col className="w-[80px]" />
-              <col className="w-[110px]" /><col className="w-[110px]" />
-              <col className="w-[150px]" /><col className="w-[110px]" />
+              <col className="w-[220px]" />
+              <col className="w-[120px]" />
+              <col className="w-[160px]" />
+              <col className="w-[130px]" />
+              <col className="w-[110px]" />
+              <col className="w-[110px]" />
+              <col className="w-[120px]" />
+              <col className="w-[80px]" />
+              <col className="w-[110px]" />
+              <col className="w-[130px]" />
+              <col className="w-[150px]" />
+              <col className="w-[100px]" />
             </colgroup>
-            <thead className="border-b border-border text-left text-text-secondary">
+            <thead className="border-b border-border bg-background text-left text-text-secondary">
               <tr>
                 <th className="whitespace-nowrap px-3 py-3">Reference</th>
                 <th className="whitespace-nowrap px-3 py-3">Date</th>
                 <th className="px-3 py-3">Product</th>
-                <th className="whitespace-nowrap px-3 py-3">Movement type</th>
+                <th className="whitespace-nowrap px-3 py-3">Movement Type</th>
                 <th className="whitespace-nowrap px-3 py-3 text-right">Quantity In</th>
                 <th className="whitespace-nowrap px-3 py-3 text-right">Quantity Out</th>
                 <th className="whitespace-nowrap px-3 py-3 text-right">Balance After</th>
@@ -215,7 +221,7 @@ export default function StockMovementsPage() {
                 <th className="whitespace-nowrap px-3 py-3 text-right">Unit Cost</th>
                 <th className="whitespace-nowrap px-3 py-3 text-right">Total Cost</th>
                 <th className="px-3 py-3">Recorded By</th>
-                <th className="px-3 py-3 text-right">Actions</th>
+                <th className="px-3 py-3 text-center">Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -227,7 +233,7 @@ export default function StockMovementsPage() {
                 const isIn = movement.type === 'STOCK_IN'
                 return (
                   <tr key={movement.id} className="border-b border-border align-middle">
-                    <td className="whitespace-nowrap px-3 py-3">{movement.reference}</td>
+                    <td className="break-words px-3 py-3">{movement.reference}</td>
                     <td className="whitespace-nowrap px-3 py-3">{movement.movementDate}</td>
                     <td className="break-words px-3 py-3">{movement.productName} ({movement.productCode})</td>
                     <td className="whitespace-nowrap px-3 py-3">
@@ -240,7 +246,7 @@ export default function StockMovementsPage() {
                     <td className="whitespace-nowrap px-3 py-3 text-right tabular-nums">{money(movement.unitCost)}</td>
                     <td className="whitespace-nowrap px-3 py-3 text-right tabular-nums">{money(movement.totalCost)}</td>
                     <td className="break-words px-3 py-3">{movement.recordedBy.fullName}</td>
-                    <td className="px-3 py-3 text-right">
+                    <td className="px-3 py-3 text-center">
                       <Button size="sm" variant="secondary" onClick={() => void openDetail(movement)}>Details</Button>
                     </td>
                   </tr>
