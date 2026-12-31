@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { ClipboardList } from 'lucide-react'
 import { Badge, Button, Card, Input, Select } from '../../../components/ui'
 import { stockService } from '../../../services/stock/stockService'
 import { ProductPicker } from '../components/ProductPicker'
@@ -90,9 +92,18 @@ export default function StockMovementsPage() {
 
   return (
     <div className="space-y-4">
-      <div>
-        <h1 className="text-2xl font-semibold text-text-primary">Stock Movements</h1>
-        <p className="text-text-secondary">Posted inventory movement history</p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-semibold text-text-primary">Stock Movements</h1>
+          <p className="text-text-secondary">Posted inventory movement history</p>
+        </div>
+        <Link
+          to="/inventory/adjustments"
+          className="inline-flex items-center gap-2 rounded-md border border-border px-3 py-2 text-sm font-medium text-text-primary hover:bg-background"
+        >
+          <ClipboardList className="h-4 w-4" />
+          Stock adjustments &amp; approvals
+        </Link>
       </div>
       {error && <p role="alert" className="rounded-md bg-error/10 px-3 py-2 text-sm text-error">{error}</p>}
 

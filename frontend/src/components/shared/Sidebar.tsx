@@ -3,7 +3,7 @@ import {
   LayoutDashboard, Users, Package, ShoppingCart,
   ShoppingBag, Building2,
   Receipt, RotateCcw, CreditCard, Wallet, UserCog, BarChart3,
-  Bell, Settings, ClipboardList, AlertTriangle,
+  Bell, Settings, ClipboardList,
 } from 'lucide-react'
 
 interface NavItem { label: string; path: string; icon: typeof LayoutDashboard }
@@ -18,17 +18,18 @@ const groups: Group[] = [
     { label: 'Suppliers', path: '/parties/suppliers', icon: Building2 },
   ]},
   { title: 'Stock Management', items: [
-    { label: 'Inventory Balances', path: '/inventory', icon: BarChart3 },
-    { label: 'Low Stock', path: '/inventory/low-stock', icon: AlertTriangle },
-    { label: 'Adjustments', path: '/inventory/adjustments', icon: ClipboardList },
     { label: 'Stock In', path: '/stock/in', icon: Package },
     { label: 'Stock Out', path: '/stock/out', icon: Package },
     { label: 'Stock Movements', path: '/stock/movements', icon: Package },
   ]},
-  { title: 'Inventory', items: [
+  { title: 'Product Management', items: [
     { label: 'Products', path: '/products', icon: Package },
     { label: 'Categories', path: '/product-categories', icon: ClipboardList },
+  ]},
+  { title: 'Purchasing', items: [
     { label: 'Purchasing', path: '/purchases', icon: ShoppingCart },
+  ]},
+  { title: 'Sales Management', items: [
     { label: 'Sales', path: '/sales', icon: Receipt },
     { label: 'Returns', path: '/returns', icon: RotateCcw },
   ]},
@@ -58,14 +59,14 @@ export function Sidebar({ collapsed, onNavigate }: Props) {
         </div>
         {!collapsed && (
           <div>
-            <div className="text-sm font-semibold text-text-primary">Qubsitu</div>
-            <div className="text-xs text-text-secondary">Cooperative IMS</div>
+            <div className="text-sm font-semibold text-white">Qubsitu</div>
+            <div className="text-xs text-white">Cooperative IMS</div>
           </div>
         )}
       </div>
       {groups.map((group) => (
         <div key={group.title} className="space-y-1">
-          {!collapsed && <div className="px-2 text-xs font-medium uppercase tracking-wide text-text-secondary">{group.title}</div>}
+          {!collapsed && <div className="px-2 text-xs font-medium uppercase tracking-wide text-white">{group.title}</div>}
           {group.items.map((item) => {
             const Icon = item.icon
             return (
@@ -76,7 +77,7 @@ export function Sidebar({ collapsed, onNavigate }: Props) {
                 onClick={onNavigate}
                 className={({ isActive }) =>
                   `flex items-center gap-3 rounded-md px-2 py-2 text-sm transition-colors ${collapsed ? 'justify-center' : ''} ${
-                    isActive ? 'bg-primary text-white' : 'text-text-primary hover:bg-background'
+                    isActive ? 'bg-[#315B57] text-white' : 'text-white hover:bg-[#476F6B]'
                   }`
                 }
               >

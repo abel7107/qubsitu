@@ -18,7 +18,7 @@ export default function AppLayout() {
   return (
     <div className="flex h-screen overflow-hidden bg-background">
       <aside
-        className={`hidden border-r border-border bg-surface transition-all duration-200 md:block ${collapsed ? "w-16" : "w-60"}`}
+        className={`hidden border-r border-border bg-[#59807C] transition-all duration-200 md:block ${collapsed ? "w-16" : "w-60"}`}
       >
         <Sidebar collapsed={collapsed} />
       </aside>
@@ -26,7 +26,7 @@ export default function AppLayout() {
       {mobileOpen && (
         <div className="fixed inset-0 z-40 md:hidden">
           <div className="absolute inset-0 bg-black/40" onClick={() => setMobileOpen(false)} />
-          <aside className="relative h-full w-60 bg-surface shadow-md">
+          <aside className="relative h-full w-60 bg-[#59807C] shadow-md">
             <Sidebar collapsed={false} onNavigate={() => setMobileOpen(false)} />
           </aside>
         </div>
