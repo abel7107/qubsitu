@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { Badge, Button, Card, Input, Select } from '../../../components/ui'
-import { useAuth } from '../../../contexts/authContext'
-import { categoryService } from '../../../services/categories/categoryService'
-import type { ProductCategory } from '../../../services/categories/categoryService'
+import { Badge, Button, Card, Input, Select } from '../../components/ui'
+import { useAuth } from '../../contexts/authContext'
+import { categoryService } from '../../services/categories/categoryService'
+import type { ProductCategory } from '../../services/categories/categoryService'
 
 interface CategoryForm {
   name: string
