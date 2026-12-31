@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Button, Card, Input, Select, Textarea } from '../../../components/ui'
+import { Button, Input, Select, Textarea } from '../../../components/ui'
 import { partyService } from '../../../services/parties/partyService'
 import { purchaseService, type CreatePurchaseInput } from '../../../services/purchases/purchaseService'
 import { ProductPicker } from '../../stock/components/ProductPicker'
@@ -38,12 +38,6 @@ export default function PurchaseForm() {
     }, 200)
     return () => window.clearTimeout(timer)
   }, [partySearch, sellerSource])
-
-  const subtotal = items.reduce((sum, item) => {
-    const quantity = Number(item.quantity)
-    const cost = Number(item.unitCost)
-    return sum + (Number.isFinite(quantity) && Number.isFinite(cost) ? quantity * cost : 0)
-  }, 0)
 
   const submit = async () => {
     setError('')

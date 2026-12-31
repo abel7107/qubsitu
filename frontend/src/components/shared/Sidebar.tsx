@@ -21,6 +21,7 @@ const groups: Group[] = [
     { label: 'Stock In', path: '/stock/in', icon: Package },
     { label: 'Stock Out', path: '/stock/out', icon: Package },
     { label: 'Stock Movements', path: '/stock/movements', icon: Package },
+    { label: 'Stock Adjustments', path: '/stock/adjustments', icon: ClipboardList },
   ]},
   { title: 'Product Management', items: [
     { label: 'Products', path: '/products', icon: Package },

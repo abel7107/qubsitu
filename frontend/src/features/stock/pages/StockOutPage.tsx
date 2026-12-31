@@ -34,6 +34,7 @@ export default function StockOutPage() {
   const [error, setError] = useState('')
   const [formError, setFormError] = useState('')
   const [message, setMessage] = useState('')
+  const [showForm, setShowForm] = useState(false)
 
   useEffect(() => {
     let active = true
@@ -95,6 +96,32 @@ export default function StockOutPage() {
       : undefined
   const balanceLoading = Boolean(product) && !balance && !balanceError
 
+  const openForm = () => {
+    setProduct(null)
+    setBalanceResult(null)
+    setQuantity('')
+    setSource('')
+    setSourceReference('')
+    setKey(requestKey())
+    setConfirming(false)
+    setFormError('')
+    setMessage('')
+    setShowForm(true)
+  }
+
+  const closeForm = () => {
+    if (savingRef.current) return
+    setShowForm(false)
+    setConfirming(false)
+    setProduct(null)
+    setBalanceResult(null)
+    setQuantity('')
+    setSource('')
+    setSourceReference('')
+    setKey(requestKey())
+    setFormError('')
+  }
+
   const submit = () => {
     const parsedQuantity = Number(quantity)
     if (!product) {
@@ -147,6 +174,7 @@ export default function StockOutPage() {
       setLoading(true)
       setReloadKey((value) => value + 1)
       setBalanceReloadKey((value) => value + 1)
+      setShowForm(false)
     } catch (requestError) {
       setFormError(
         requestError instanceof Error
@@ -161,83 +189,115 @@ export default function StockOutPage() {
 
   return (
     <div className="space-y-4">
-      <div>
-        <h1 className="text-2xl font-semibold text-text-primary">Stock Out</h1>
-        <p className="text-text-secondary">Issue stock at the current weighted average cost.</p>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-semibold text-text-primary">Stock Out</h1>
+          <p className="text-sm text-text-secondary">Issue stock at the current weighted average cost.</p>
+        </div>
+        {canRecord && <Button onClick={openForm}>Add Stock Out</Button>}
       </div>
       {message && <p role="status" className="rounded-md bg-primary/10 px-3 py-2 text-sm">{message}</p>}
       {error && <p role="alert" className="rounded-md bg-error/10 px-3 py-2 text-sm text-error">{error}</p>}
 
-      {canRecord && (
-        <Card className="space-y-3 p-4">
-          <h2 className="text-base font-semibold">Record Stock Out</h2>
-          <div className="grid gap-3 md:grid-cols-2">
-            <ProductPicker
-              selected={product}
-              onSelect={(next) => {
-                setProduct(next)
-                setBalanceResult(null)
-                setKey(requestKey())
-                setFormError('')
-              }}
-            />
-            <div className="rounded-md bg-background p-3 text-sm">
-              <p className="font-medium">Available balance</p>
-              {!product ? (
-                <p className="text-text-secondary">Select a Product.</p>
-              ) : balanceLoading ? (
-                <p className="text-text-secondary">Loading balance…</p>
-              ) : balanceError ? (
-                <p role="alert" className="text-error">{balanceError}</p>
-              ) : balance ? (
-                <>
-                  <p>{balance.quantity} {balance.unit}</p>
-                  <p className="text-text-secondary">WAC: {money(balance.weightedAverageCost)} ETB / {balance.unit}</p>
-                </>
-              ) : null}
+      {canRecord && showForm && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="stock-out-form-title"
+        >
+          <div className="w-full max-w-[800px] rounded-2xl border border-border bg-surface p-6 shadow-lg">
+            <div className="mb-4 flex items-start justify-between">
+              <div>
+                <h2 id="stock-out-form-title" className="text-lg font-semibold text-text-primary">Add Stock Out</h2>
+                <p className="text-sm text-text-secondary">Issue stock at the current weighted average cost.</p>
+              </div>
+              <button
+                type="button"
+                onClick={closeForm}
+                disabled={saving}
+                className="text-text-secondary hover:text-text-primary disabled:cursor-not-allowed disabled:opacity-50"
+                aria-label="Close"
+              >
+                ✕
+              </button>
             </div>
-            <label className="space-y-1 text-sm font-medium">
-              Quantity ({product?.unit ?? 'Product unit'})
-              <Input
-                type="number"
-                min="0.001"
-                step="0.001"
-                max={balance?.quantity}
-                value={quantity}
-                onChange={(event) => {
-                  setQuantity(event.target.value)
-                  setKey(requestKey())
-                }}
-              />
-            </label>
-            <label className="space-y-1 text-sm font-medium">
-              Reason / source
-              <Input
-                value={source}
-                onChange={(event) => {
-                  setSource(event.target.value)
-                  setKey(requestKey())
-                }}
-              />
-            </label>
-            <label className="space-y-1 text-sm font-medium">
-              Reference (optional)
-              <Input
-                value={sourceReference}
-                onChange={(event) => {
-                  setSourceReference(event.target.value)
-                  setKey(requestKey())
-                }}
-              />
-            </label>
+            <div className="max-h-[65vh] space-y-4 overflow-y-auto pr-1">
+              <div className="grid gap-3 sm:grid-cols-2">
+                <ProductPicker
+                  selected={product}
+                  onSelect={(next) => {
+                    setProduct(next)
+                    setBalanceResult(null)
+                    setKey(requestKey())
+                    setFormError('')
+                  }}
+                />
+                <div className="rounded-md bg-background p-3 text-sm">
+                  <p className="font-medium">Available balance</p>
+                  {!product ? (
+                    <p className="text-text-secondary">Select a Product.</p>
+                  ) : balanceLoading ? (
+                    <p className="text-text-secondary">Loading balance…</p>
+                  ) : balanceError ? (
+                    <p role="alert" className="text-error">{balanceError}</p>
+                  ) : balance ? (
+                    <>
+                      <p>{balance.quantity} {balance.unit}</p>
+                      <p className="text-text-secondary">WAC: {money(balance.weightedAverageCost)} ETB / {balance.unit}</p>
+                    </>
+                  ) : null}
+                </div>
+                <label className="space-y-1 text-sm font-medium">
+                  Quantity ({product?.unit ?? 'Product unit'})
+                  <Input
+                    type="number"
+                    min="0.001"
+                    step="0.001"
+                    max={balance?.quantity}
+                    value={quantity}
+                    disabled={saving}
+                    onChange={(event) => {
+                      setQuantity(event.target.value)
+                      setKey(requestKey())
+                    }}
+                  />
+                </label>
+                <label className="space-y-1 text-sm font-medium">
+                  Reason / source
+                  <Input
+                    value={source}
+                    disabled={saving}
+                    onChange={(event) => {
+                      setSource(event.target.value)
+                      setKey(requestKey())
+                    }}
+                  />
+                </label>
+                <label className="space-y-1 text-sm font-medium">
+                  Reference (optional)
+                  <Input
+                    value={sourceReference}
+                    disabled={saving}
+                    onChange={(event) => {
+                      setSourceReference(event.target.value)
+                      setKey(requestKey())
+                    }}
+                  />
+                </label>
+              </div>
+              {formError && !confirming && <p role="alert" className="text-sm text-error">{formError}</p>}
+            </div>
+            <div className="mt-4 flex justify-end gap-2 border-t border-border pt-4">
+              <Button variant="secondary" disabled={saving} onClick={closeForm}>Cancel</Button>
+              <Button disabled={saving || balanceLoading} onClick={submit}>Review Stock Out</Button>
+            </div>
           </div>
-          {formError && !confirming && <p role="alert" className="text-sm text-error">{formError}</p>}
-          <Button disabled={saving || balanceLoading} onClick={submit}>Review Stock Out</Button>
-        </Card>
+        </div>
       )}
 
       {confirming && product && balance && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true">
           <div className="w-full max-w-md space-y-3 rounded-lg border border-border bg-surface p-4">
             <h2 className="text-lg font-semibold">Confirm Stock Out</h2>
             <p className="text-sm">Issue {quantity} {balance.unit} of {product.name} from {balance.quantity} {balance.unit} available?</p>

@@ -1,6 +1,4 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
-import { ClipboardList } from 'lucide-react'
 import { Badge, Button, Card, Input, Select } from '../../../components/ui'
 import { stockService } from '../../../services/stock/stockService'
 import { ProductPicker } from '../components/ProductPicker'
@@ -8,11 +6,10 @@ import type { Product } from '../../products/types'
 import type { StockMovement, StockMovementKind } from '../types'
 
 const money = (value: number) => value.toFixed(2)
-const movementTypes: StockMovementKind[] = [
+type MovementFilter = '' | Extract<StockMovementKind, 'STOCK_IN' | 'STOCK_OUT'>
+const movementTypes: Exclude<MovementFilter, ''>[] = [
   'STOCK_IN',
   'STOCK_OUT',
-  'ADJUSTMENT_IN',
-  'ADJUSTMENT_OUT',
 ]
 
 function movementLabel(type: StockMovementKind): string {
@@ -25,7 +22,7 @@ export default function StockMovementsPage() {
   const [totalPages, setTotalPages] = useState(1)
   const [query, setQuery] = useState('')
   const [product, setProduct] = useState<Product | null>(null)
-  const [type, setType] = useState<StockMovementKind | ''>('')
+  const [type, setType] = useState<MovementFilter>('')
   const [fromDate, setFromDate] = useState('')
   const [toDate, setToDate] = useState('')
   const [loading, setLoading] = useState(true)
@@ -35,22 +32,63 @@ export default function StockMovementsPage() {
 
   useEffect(() => {
     let active = true
-    void stockService
-      .listMovements({
-        page,
-        limit: 10,
-        search: query,
-        productId: product?.id,
-        type: type || undefined,
-        fromDate: fromDate || undefined,
-        toDate: toDate || undefined,
-      })
-      .then((result) => {
+    const filters = {
+      search: query,
+      productId: product?.id,
+      fromDate: fromDate || undefined,
+      toDate: toDate || undefined,
+    }
+
+    const loadMovements = async () => {
+      try {
+        if (type) {
+          const result = await stockService.listMovements({
+            ...filters,
+            page,
+            limit: 10,
+            type,
+          })
+          if (!active) return
+          setMovements(result.items)
+          setTotalPages(Math.max(1, result.pagination.totalPages))
+          return
+        }
+
+        const [stockIn, stockOut] = await Promise.all([
+          stockService.listMovements({ ...filters, page: 1, limit: 1, type: 'STOCK_IN' }),
+          stockService.listMovements({ ...filters, page: 1, limit: 1, type: 'STOCK_OUT' }),
+        ])
         if (!active) return
-        setMovements(result.items)
-        setTotalPages(Math.max(1, result.pagination.totalPages))
-      })
-      .catch((requestError: unknown) => {
+
+        const total = stockIn.pagination.total + stockOut.pagination.total
+        const totalPages = Math.max(1, Math.ceil(total / 10))
+        setTotalPages(totalPages)
+        if (total === 0) {
+          setMovements([])
+          return
+        }
+
+        const requiredCount = Math.min(page * 10, total)
+        const stockMovements: StockMovement[] = []
+        let scanPage = 1
+        let scanTotalPages = 1
+        while (stockMovements.length < requiredCount && scanPage <= scanTotalPages) {
+          const result = await stockService.listMovements({
+            ...filters,
+            page: scanPage,
+            limit: 100,
+          })
+          if (!active) return
+          scanTotalPages = result.pagination.totalPages
+          stockMovements.push(
+            ...result.items.filter(
+              (movement) => movement.type === 'STOCK_IN' || movement.type === 'STOCK_OUT',
+            ),
+          )
+          scanPage += 1
+        }
+        setMovements(stockMovements.slice((page - 1) * 10, page * 10))
+      } catch (requestError: unknown) {
         if (active) {
           setError(
             requestError instanceof Error
@@ -58,10 +96,12 @@ export default function StockMovementsPage() {
               : 'Unable to load Stock Movements.',
           )
         }
-      })
-      .finally(() => {
+      } finally {
         if (active) setLoading(false)
-      })
+      }
+    }
+    void loadMovements()
+
     return () => {
       active = false
     }
@@ -95,15 +135,8 @@ export default function StockMovementsPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold text-text-primary">Stock Movements</h1>
-          <p className="text-text-secondary">Posted inventory movement history</p>
+          <p className="text-sm text-text-secondary">Combined Stock In and Stock Out history</p>
         </div>
-        <Link
-          to="/inventory/adjustments"
-          className="inline-flex items-center gap-2 rounded-md border border-border px-3 py-2 text-sm font-medium text-text-primary hover:bg-background"
-        >
-          <ClipboardList className="h-4 w-4" />
-          Stock adjustments &amp; approvals
-        </Link>
       </div>
       {error && <p role="alert" className="rounded-md bg-error/10 px-3 py-2 text-sm text-error">{error}</p>}
 
@@ -126,9 +159,9 @@ export default function StockMovementsPage() {
             Movement type
             <Select
               value={type}
-              onChange={(event) => updateFilter(() => setType(event.target.value as StockMovementKind | ''))}
+              onChange={(event) => updateFilter(() => setType(event.target.value as MovementFilter))}
             >
-              <option value="">All movement types</option>
+              <option value="">All</option>
               {movementTypes.map((item) => <option key={item} value={item}>{movementLabel(item)}</option>)}
             </Select>
           </label>
@@ -160,40 +193,54 @@ export default function StockMovementsPage() {
 
       <Card className="p-4">
         <div className="overflow-x-auto">
-          <table className="min-w-[900px] w-full text-sm">
+          <table className="min-w-[1430px] w-full table-fixed text-sm">
+            <colgroup>
+              <col className="w-[120px]" /><col className="w-[100px]" />
+              <col className="w-[230px]" /><col className="w-[130px]" />
+              <col className="w-[90px]" /><col className="w-[90px]" />
+              <col className="w-[110px]" /><col className="w-[80px]" />
+              <col className="w-[110px]" /><col className="w-[110px]" />
+              <col className="w-[150px]" /><col className="w-[110px]" />
+            </colgroup>
             <thead className="border-b border-border text-left text-text-secondary">
               <tr>
-                <th className="py-2">Reference</th><th className="py-2">Date</th>
-                <th className="py-2">Product</th><th className="py-2">Type</th>
-                <th className="py-2">Qty in</th><th className="py-2">Qty out</th>
-                <th className="py-2">Balance after</th><th className="py-2">Unit</th>
-                <th className="py-2">Unit cost</th><th className="py-2">Total cost</th>
-                <th className="py-2">Recorded by</th><th className="py-2">Actions</th>
+                <th className="whitespace-nowrap px-3 py-3">Reference</th>
+                <th className="whitespace-nowrap px-3 py-3">Date</th>
+                <th className="px-3 py-3">Product</th>
+                <th className="whitespace-nowrap px-3 py-3">Movement type</th>
+                <th className="whitespace-nowrap px-3 py-3 text-right">Quantity In</th>
+                <th className="whitespace-nowrap px-3 py-3 text-right">Quantity Out</th>
+                <th className="whitespace-nowrap px-3 py-3 text-right">Balance After</th>
+                <th className="whitespace-nowrap px-3 py-3">Unit</th>
+                <th className="whitespace-nowrap px-3 py-3 text-right">Unit Cost</th>
+                <th className="whitespace-nowrap px-3 py-3 text-right">Total Cost</th>
+                <th className="px-3 py-3">Recorded By</th>
+                <th className="px-3 py-3 text-right">Actions</th>
               </tr>
             </thead>
             <tbody>
               {loading ? (
-                <tr><td className="py-5 text-text-secondary" colSpan={12}>Loading movements…</td></tr>
+                <tr><td className="px-3 py-5 text-text-secondary" colSpan={12}>Loading movements…</td></tr>
               ) : movements.length === 0 ? (
-                <tr><td className="py-5 text-text-secondary" colSpan={12}>No movements found.</td></tr>
+                <tr><td className="px-3 py-5 text-text-secondary" colSpan={12}>No movements found.</td></tr>
               ) : movements.map((movement) => {
-                const isIn = movement.type.endsWith('_IN')
+                const isIn = movement.type === 'STOCK_IN'
                 return (
-                  <tr key={movement.id} className="border-b border-border">
-                    <td className="py-2">{movement.reference}</td>
-                    <td className="py-2">{movement.movementDate}</td>
-                    <td className="py-2">{movement.productName} ({movement.productCode})</td>
-                    <td className="py-2">
+                  <tr key={movement.id} className="border-b border-border align-middle">
+                    <td className="whitespace-nowrap px-3 py-3">{movement.reference}</td>
+                    <td className="whitespace-nowrap px-3 py-3">{movement.movementDate}</td>
+                    <td className="break-words px-3 py-3">{movement.productName} ({movement.productCode})</td>
+                    <td className="whitespace-nowrap px-3 py-3">
                       <Badge variant={isIn ? 'success' : 'warning'}>{movementLabel(movement.type)}</Badge>
                     </td>
-                    <td className="py-2">{isIn ? movement.quantity : '—'}</td>
-                    <td className="py-2">{isIn ? '—' : movement.quantity}</td>
-                    <td className="py-2">{movement.balanceAfter}</td>
-                    <td className="py-2">{movement.unit}</td>
-                    <td className="py-2">{money(movement.unitCost)}</td>
-                    <td className="py-2">{money(movement.totalCost)}</td>
-                    <td className="py-2">{movement.recordedBy.fullName}</td>
-                    <td className="py-2">
+                    <td className="whitespace-nowrap px-3 py-3 text-right tabular-nums">{isIn ? movement.quantity : '—'}</td>
+                    <td className="whitespace-nowrap px-3 py-3 text-right tabular-nums">{isIn ? '—' : movement.quantity}</td>
+                    <td className="whitespace-nowrap px-3 py-3 text-right tabular-nums">{movement.balanceAfter}</td>
+                    <td className="whitespace-nowrap px-3 py-3">{movement.unit}</td>
+                    <td className="whitespace-nowrap px-3 py-3 text-right tabular-nums">{money(movement.unitCost)}</td>
+                    <td className="whitespace-nowrap px-3 py-3 text-right tabular-nums">{money(movement.totalCost)}</td>
+                    <td className="break-words px-3 py-3">{movement.recordedBy.fullName}</td>
+                    <td className="px-3 py-3 text-right">
                       <Button size="sm" variant="secondary" onClick={() => void openDetail(movement)}>Details</Button>
                     </td>
                   </tr>

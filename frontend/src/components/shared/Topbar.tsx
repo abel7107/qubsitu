@@ -40,21 +40,21 @@ export function Topbar({ onToggleSidebar }: Props) {
   }
 
   return (
-    <header className="flex h-14 items-center justify-between border-b border-border bg-surface px-4">
+    <header className="flex h-14 items-center justify-between border-b border-border bg-[#7D989B] px-4">
       <div className="flex items-center gap-3">
         <button
           type="button"
           onClick={onToggleSidebar}
-          className="inline-flex h-9 w-9 items-center justify-center rounded-md text-text-primary hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          className="inline-flex h-9 w-9 items-center justify-center rounded-md text-white hover:bg-[#59777A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
           aria-label="Toggle sidebar"
         >
           <Menu className="h-5 w-5" />
         </button>
-        <h2 className="text-base font-semibold text-text-primary">{title}</h2>
+        <h2 className="text-base font-semibold text-white">{title}</h2>
       </div>
       <div className="flex items-center gap-2">
         <div className="relative">
-          <button type="button" onClick={() => setOpen((v) => !v)} className="inline-flex h-9 w-9 items-center justify-center rounded-md text-text-secondary hover:bg-background" aria-label="Notifications">
+          <button type="button" onClick={() => setOpen((v) => !v)} className="inline-flex h-9 w-9 items-center justify-center rounded-md text-white hover:bg-[#59777A]" aria-label="Notifications">
             <Bell className="h-5 w-5" />
             {unread > 0 && <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-error px-1 text-[10px] text-white">{unread}</span>}
           </button>
@@ -75,14 +75,14 @@ export function Topbar({ onToggleSidebar }: Props) {
             </div>
           )}
         </div>
-        <button type="button" className="inline-flex h-9 w-9 items-center justify-center rounded-md text-text-secondary hover:bg-background" aria-label="User profile">
+        <button type="button" className="inline-flex h-9 w-9 items-center justify-center rounded-md text-white hover:bg-[#59777A]" aria-label="User profile">
           <User className="h-5 w-5" />
         </button>
         <button
           type="button"
           onClick={handleSignOut}
           disabled={isLoading}
-          className="inline-flex h-9 w-9 items-center justify-center rounded-md text-text-secondary hover:bg-background"
+          className="inline-flex h-9 w-9 items-center justify-center rounded-md text-white hover:bg-[#59777A]"
           aria-label="Sign out"
         >
           <LogOut className="h-5 w-5" />

@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Button } from '../../../components/ui'
 import PurchaseForm from '../components/PurchaseForm'
 
 export default function NewPurchasePage() {
