@@ -10,6 +10,7 @@ import supplierRouter from './routes/supplier'
 import productRouter from './routes/product'
 import productCategoryRouter from './routes/product-category'
 import stockRouter from './routes/stock'
+import purchaseRouter from './routes/purchase'
 
 export function createApp(): Application {
   const app = express()
@@ -34,6 +35,7 @@ export function createApp(): Application {
   app.use('/api', productRouter)
   app.use('/api', productCategoryRouter)
   app.use('/api', stockRouter)
+  app.use('/api', purchaseRouter)
 
   app.use(notFoundMiddleware)
   app.use(errorMiddleware)

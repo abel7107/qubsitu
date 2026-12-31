@@ -4,7 +4,6 @@ import {
 import { Badge, Card } from '../../components/ui'
 import { kpis, lowStock, approvals, recentTransactions } from './data/demoData'
 import { sales } from '../sales/data/demoData'
-import { purchases } from '../purchases/data/demoData'
 import { initialExpenses } from '../expenses/data/demoData'
 import { inventory } from '../inventory/data/demoData'
 
@@ -123,9 +122,6 @@ export default function DashboardPage() {
         <Card className="p-4">
           <h2 className="mb-3 text-base font-semibold text-text-primary">Purchases vs Expenses</h2>
           <div className="flex h-32 items-end gap-2">
-            {purchases.map((p) => (
-              <div key={p.id} className="flex-1 rounded-t bg-accent" style={{ height: `${Math.max(8, (p.total / 150000) * 100)}%` }} title={`Purchase ${p.reference}: ${p.total.toFixed(2)}`} />
-            ))}
             {initialExpenses.filter((e) => e.status === 'Approved').map((e) => (
               <div key={e.id} className="flex-1 rounded-t bg-error" style={{ height: `${Math.max(8, (e.amount / 50000) * 100)}%` }} title={`Expense ${e.title}: ${e.amount.toFixed(2)}`} />
             ))}

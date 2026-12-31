@@ -11,8 +11,9 @@ import SettingsPage from '../features/settings/SettingsPage'
 import StockInPage from '../features/stock/pages/StockInPage'
 import StockOutPage from '../features/stock/pages/StockOutPage'
 import StockMovementsPage from '../features/stock/pages/StockMovementsPage'
-import SupplierPurchasesPage from '../features/purchases/pages/SupplierPurchasesPage'
-import PurchaseHistoryPage from '../features/purchases/pages/PurchaseHistoryPage'
+import PurchaseManagementPage from '../features/purchases/pages/PurchaseManagementPage'
+import NewPurchasePage from '../features/purchases/pages/NewPurchasePage'
+import PurchaseDetailsPage from '../features/purchases/pages/PurchaseDetailsPage'
 import InventoryDetailsPage from '../features/inventory/pages/InventoryDetailsPage'
 import InventoryOverviewPage from '../features/inventory/pages/InventoryOverviewPage'
 import LowStockPage from '../features/inventory/pages/LowStockPage'
@@ -55,14 +56,16 @@ export const router = createBrowserRouter([
       { path: 'stock/in', element: <StockInPage /> },
       { path: 'stock/out', element: <StockOutPage /> },
       { path: 'stock/movements', element: <StockMovementsPage /> },
-      { path: 'purchases/suppliers', element: <SupplierPurchasesPage /> },
-      { path: 'purchases/history', element: <PurchaseHistoryPage /> },
+      { path: 'purchases/suppliers', element: <Navigate to='/purchases' replace /> },
+      { path: 'purchases/history', element: <Navigate to='/purchases' replace /> },
       { path: 'expenses', element: <ExpenseRecordsPage /> },
       { path: 'employees', element: <EmployeeManagementPage /> },
       { path: 'notifications', element: <NotificationsPage /> },
       { path: 'reports', element: <ReportsPage /> },
       { path: 'settings', element: <SettingsPage /> },
-      { path: 'purchases', element: <Navigate to='/purchases/history' replace /> },
+      { path: 'purchases', element: <PurchaseManagementPage /> },
+      { path: 'purchases/new', element: <NewPurchasePage /> },
+      { path: 'purchases/:id', element: <PurchaseDetailsPage /> },
       { path: 'inventory', element: <InventoryOverviewPage /> },
       { path: 'inventory/:productId', element: <InventoryDetailsPage /> },
       { path: 'inventory/low-stock', element: <LowStockPage /> },

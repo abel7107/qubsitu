@@ -358,6 +358,116 @@ async function recordStockOut(
   }
 }
 
+async function stockInWithinTransaction(
+  tx: Prisma.TransactionClient,
+  input: CreateStockInInput,
+  userId: string,
+): Promise<StockOperationResult> {
+  const employeeId = await getEmployeeId(userId, tx)
+  const product = await findProductForOperation(input.productId, tx, false)
+  const duplicate = await stockRepository.findMovementByKey(input.idempotencyKey, tx)
+  if (duplicate) {
+    duplicateMovement(duplicate, input, 'STOCK_IN', decimal(input.unitCost))
+    return {
+      movement: duplicate,
+      balance: await existingBalanceRecord(product, tx),
+    }
+  }
+  if (product.status !== 'ACTIVE') {
+    throw createError('Stock operations require an active Product', 400)
+  }
+  const current = await stockRepository.findBalance(input.productId, tx)
+  const currentQuantity = current?.quantity ?? zero
+  const currentWac = current?.weightedAverageCost ?? zero
+  const quantity = decimal(input.quantity)
+  const unitCost = decimal(input.unitCost)
+  const newQuantity = currentQuantity.plus(quantity)
+  const newWac = currentQuantity.isZero()
+    ? unitCost.toDecimalPlaces(6, Prisma.Decimal.ROUND_HALF_UP)
+    : currentQuantity
+        .mul(currentWac)
+        .plus(quantity.mul(unitCost))
+        .dividedBy(newQuantity)
+        .toDecimalPlaces(6, Prisma.Decimal.ROUND_HALF_UP)
+  await stockRepository.saveBalance(input.productId, newQuantity, newWac, tx)
+  const movement = await stockRepository.createMovement(
+    {
+      reference: newReference('SI'),
+      idempotencyKey: input.idempotencyKey,
+      productId: product.id,
+      productCode: product.code,
+      productName: product.name,
+      type: 'STOCK_IN',
+      quantity,
+      unit: product.unit,
+      unitCost,
+      totalCost: currency(quantity.mul(unitCost)),
+      balanceAfter: newQuantity,
+      source: input.source,
+      sourceReference: input.sourceReference ?? null,
+      recordedByEmployeeId: employeeId,
+    },
+    tx,
+  )
+  return {
+    movement,
+    balance: balanceRecord(productToBalanceRecord(product), newQuantity, newWac, true),
+  }
+}
+
+async function stockOutWithinTransaction(
+  tx: Prisma.TransactionClient,
+  input: CreateStockOutInput,
+  userId: string,
+): Promise<StockOperationResult> {
+  const employeeId = await getEmployeeId(userId, tx)
+  const product = await findProductForOperation(input.productId, tx, false)
+  const duplicate = await stockRepository.findMovementByKey(input.idempotencyKey, tx)
+  if (duplicate) {
+    duplicateMovement(duplicate, input, 'STOCK_OUT')
+    return {
+      movement: duplicate,
+      balance: await existingBalanceRecord(product, tx),
+    }
+  }
+  if (product.status !== 'ACTIVE') {
+    throw createError('Stock operations require an active Product', 400)
+  }
+  const current = await stockRepository.findBalance(input.productId, tx)
+  const currentQuantity = current?.quantity ?? zero
+  const currentWac = current?.weightedAverageCost ?? zero
+  const quantity = decimal(input.quantity)
+  if (!current || currentQuantity.lessThan(quantity)) {
+    throw createError('Insufficient stock for this operation', 409)
+  }
+  const newQuantity = currentQuantity.minus(quantity)
+  const totalCost = currency(quantity.mul(currentWac))
+  await stockRepository.saveBalance(input.productId, newQuantity, currentWac, tx)
+  const movement = await stockRepository.createMovement(
+    {
+      reference: newReference('SO'),
+      idempotencyKey: input.idempotencyKey,
+      productId: product.id,
+      productCode: product.code,
+      productName: product.name,
+      type: 'STOCK_OUT',
+      quantity,
+      unit: product.unit,
+      unitCost: currentWac,
+      totalCost,
+      balanceAfter: newQuantity,
+      source: input.source,
+      sourceReference: input.sourceReference ?? null,
+      recordedByEmployeeId: employeeId,
+    },
+    tx,
+  )
+  return {
+    movement,
+    balance: balanceRecord(productToBalanceRecord(product), newQuantity, currentWac, true),
+  }
+}
+
 export const stockService = {
   async listBalances(
     query: ListStockBalancesQuery,
@@ -392,6 +502,20 @@ export const stockService = {
 
   async stockOut(input: CreateStockOutInput, userId: string): Promise<StockOperationResult> {
     return recordStockOut(input, userId)
+  },
+  async stockInInTransaction(
+    tx: Prisma.TransactionClient,
+    input: CreateStockInInput,
+    userId: string,
+  ): Promise<StockOperationResult> {
+    return stockInWithinTransaction(tx, input, userId)
+  },
+  async stockOutInTransaction(
+    tx: Prisma.TransactionClient,
+    input: CreateStockOutInput,
+    userId: string,
+  ): Promise<StockOperationResult> {
+    return stockOutWithinTransaction(tx, input, userId)
   },
 
   async listMovements(

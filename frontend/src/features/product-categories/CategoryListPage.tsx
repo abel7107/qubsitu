@@ -25,7 +25,7 @@ export default function CategoryListPage() {
     totalPages: 0,
   })
   const [query, setQuery] = useState('')
-  const [isActive, setIsActive] = useState<boolean | ''>('')
+  const [isActive, setIsActive] = useState<string>('')
   const [page, setPage] = useState(1)
   const [reloadKey, setReloadKey] = useState(0)
   const [loading, setLoading] = useState(true)

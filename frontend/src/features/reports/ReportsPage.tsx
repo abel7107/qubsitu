@@ -1,6 +1,5 @@
 import { Card } from '../../components/ui'
 import { sales } from '../sales/data/demoData'
-import { purchases } from '../purchases/data/demoData'
 import { initialExpenses } from '../expenses/data/demoData'
 import { inventory } from '../inventory/data/demoData'
 
@@ -8,7 +7,7 @@ const money = (n: number) => n.toFixed(2)
 
 export default function ReportsPage() {
   const totalSales = sales.reduce((a, s) => a + s.total, 0)
-  const totalPurchases = purchases.reduce((a, p) => a + p.total, 0)
+  const totalPurchases = 0
   const approvedExpenses = initialExpenses.filter((e) => e.status === 'Approved').reduce((a, e) => a + e.amount, 0)
   const inventoryValue = inventory.reduce((a, i) => a + i.currentStock * i.averageCost, 0)
 
@@ -52,11 +51,7 @@ export default function ReportsPage() {
               <tr><th className="py-2">Reference</th><th className="py-2">Type</th><th className="py-2">Party</th><th className="py-2">Total</th><th className="py-2">Payment status</th></tr>
             </thead>
             <tbody>
-              {purchases.map((p) => (
-                <tr key={p.id} className="border-b border-border">
-                  <td className="py-2">{p.reference}</td><td className="py-2">{p.type}</td><td className="py-2">{p.partyName}</td><td className="py-2">{p.total.toFixed(2)}</td><td className="py-2">{p.paymentStatus}</td>
-                </tr>
-              ))}
+              <tr><td colSpan={5} className="py-4 text-center text-text-secondary">Purchase data is available in the Purchases module.</td></tr>
             </tbody>
           </table>
         </div>
