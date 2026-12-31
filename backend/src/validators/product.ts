@@ -1,8 +1,9 @@
 import { z } from 'zod'
 
-export const productCategorySchema = z.enum(['GRAIN', 'SEEDS', 'FERTILIZERS'])
 export const productUnitSchema = z.enum(['KG', 'QT', 'BAG'])
 export const productStatusSchema = z.enum(['ACTIVE', 'INACTIVE'])
+
+const categoryIdSchema = z.string().trim().min(1, 'Category id is required')
 
 const bagWeightSchema = z.preprocess(
   (value) => (value === '' || value === null ? undefined : value),
@@ -18,7 +19,7 @@ export const createProductSchema = z
   .object({
     code: z.string().trim().min(1).max(100),
     name: z.string().trim().min(1).max(200),
-    category: productCategorySchema,
+    categoryId: categoryIdSchema,
     description: z.string().trim().max(2000).optional(),
     unit: productUnitSchema,
     bagWeightKg: bagWeightSchema,
@@ -46,7 +47,7 @@ export const createProductSchema = z
 export const updateProductSchema = z
   .object({
     name: z.string().trim().min(1).max(200).optional(),
-    category: productCategorySchema.optional(),
+    categoryId: categoryIdSchema.optional(),
     description: z.union([z.string().trim().max(2000), z.null()]).optional(),
     unit: productUnitSchema.optional(),
     bagWeightKg: updateBagWeightSchema,
@@ -94,7 +95,7 @@ export const listProductsQuerySchema = z.object({
     (value) => (typeof value === 'string' && value.trim() === '' ? undefined : value),
     z.string().trim().min(1).max(200).optional(),
   ),
-  category: productCategorySchema.optional(),
+  categoryId: z.string().trim().min(1).optional(),
   status: productStatusSchema.optional(),
 })
 

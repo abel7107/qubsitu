@@ -2,7 +2,6 @@ import { apiClient } from '../api/client'
 import type {
   PriceHistoryEntry,
   Product,
-  ProductCategory,
   ProductStatus,
   ProductUnit,
 } from '../../features/products/types'
@@ -11,7 +10,8 @@ interface ProductResponse {
   id: string
   code: string
   name: string
-  category: 'GRAIN' | 'SEEDS' | 'FERTILIZERS'
+  categoryId: string
+  categoryName: string
   description: string | null
   unit: 'KG' | 'QT' | 'BAG'
   bagWeightKg: number | string | null
@@ -56,7 +56,7 @@ export interface ProductListParams {
   page: number
   limit: number
   search?: string
-  category?: ProductCategory
+  categoryId?: string
   status?: ProductStatus
 }
 
@@ -68,7 +68,7 @@ export interface ProductListResult {
 export interface CreateProductInput {
   code: string
   name: string
-  category: ProductCategory
+  categoryId: string
   description?: string
   unit: ProductUnit
   bagWeightKg?: number
@@ -81,18 +81,6 @@ export type UpdateProductInput = Partial<
 > & {
   description?: string | null
   bagWeightKg?: number | null
-}
-
-const categoryToApi: Record<ProductCategory, ProductResponse['category']> = {
-  Grain: 'GRAIN',
-  Seeds: 'SEEDS',
-  Fertilizers: 'FERTILIZERS',
-}
-
-const categoryFromApi: Record<ProductResponse['category'], ProductCategory> = {
-  GRAIN: 'Grain',
-  SEEDS: 'Seeds',
-  FERTILIZERS: 'Fertilizers',
 }
 
 const unitToApi: Record<ProductUnit, ProductResponse['unit']> = {
@@ -123,7 +111,8 @@ function mapProduct(product: ProductResponse): Product {
     id: product.id,
     code: product.code,
     name: product.name,
-    category: categoryFromApi[product.category],
+    categoryId: product.categoryId,
+    categoryName: product.categoryName,
     description: product.description ?? undefined,
     unit: unitFromApi[product.unit],
     bagWeightKg:
@@ -141,7 +130,7 @@ function queryString(params: ProductListParams): string {
     limit: String(params.limit),
   })
   if (params.search?.trim()) search.set('search', params.search.trim())
-  if (params.category) search.set('category', categoryToApi[params.category])
+  if (params.categoryId?.trim()) search.set('categoryId', params.categoryId.trim())
   if (params.status) {
     search.set('status', params.status === 'active' ? 'ACTIVE' : 'INACTIVE')
   }
@@ -152,8 +141,8 @@ function toApiInput(input: CreateProductInput | UpdateProductInput) {
   return {
     ...('code' in input && input.code !== undefined && { code: input.code.trim() }),
     ...(input.name !== undefined && { name: input.name.trim() }),
-    ...(input.category !== undefined && {
-      category: categoryToApi[input.category],
+    ...(input.categoryId !== undefined && {
+      categoryId: input.categoryId,
     }),
     ...(input.description !== undefined && {
       description: input.description?.trim() || null,

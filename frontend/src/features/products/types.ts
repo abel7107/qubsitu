@@ -1,4 +1,3 @@
-export type ProductCategory = 'Grain' | 'Seeds' | 'Fertilizers'
 export type ProductStatus = 'active' | 'inactive'
 export type ProductUnit = 'kg' | 'qt' | 'bag'
 
@@ -14,7 +13,8 @@ export interface Product {
   id: string
   code: string
   name: string
-  category: ProductCategory
+  categoryId: string
+  categoryName: string
   description?: string
   unit: ProductUnit
   bagWeightKg?: number

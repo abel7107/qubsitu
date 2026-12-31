@@ -34,12 +34,21 @@ const mockFindById = productRepository.findById as unknown as MockFn
 const mockFindPriceHistory = productRepository.findPriceHistory as unknown as MockFn
 const mockUpdate = productRepository.update as unknown as MockFn
 
-const tx = {}
+const tx = {
+  productCategory: {
+    findUnique: vi.fn().mockResolvedValue({
+      id: 'cat_1',
+      name: 'Grain',
+      isActive: true,
+    }),
+  },
+}
 const product = {
   id: 'product_1',
   code: 'GRN-WHT-001',
   name: 'Wheat',
-  category: 'GRAIN' as const,
+  categoryId: 'cat_1',
+  category: { id: 'cat_1', name: 'Grain', isActive: true },
   description: null,
   unit: 'QT' as const,
   bagWeightKg: null,
@@ -54,7 +63,7 @@ const product = {
 const createInput = {
   code: 'GRN-WHT-001',
   name: 'Wheat',
-  category: 'GRAIN' as const,
+  categoryId: 'cat_1',
   unit: 'QT' as const,
   minimumStock: 10,
   sellingPrice: 100,
@@ -75,10 +84,10 @@ beforeEach(() => {
 })
 
 describe('Product request validation', () => {
-  it('accepts only supported categories and units', () => {
+  it('accepts only supported units', () => {
     expect(createProductSchema.safeParse(createInput).success).toBe(true)
     expect(createProductSchema.safeParse({ ...createInput, unit: 'UNIT' }).success).toBe(false)
-    expect(createProductSchema.safeParse({ ...createInput, category: 'OTHER' }).success).toBe(false)
+    expect(createProductSchema.safeParse({ ...createInput, categoryId: '' }).success).toBe(false)
   })
 
   it('requires positive bag weight only for bag products', () => {
@@ -132,14 +141,14 @@ describe('productService registration and listing', () => {
       page: 2,
       limit: 5,
       search: 'Wheat',
-      category: 'GRAIN',
+      categoryId: 'cat_1',
       status: 'ACTIVE',
     })
     expect(mockFindMany).toHaveBeenCalledWith({
       page: 2,
       limit: 5,
       search: 'Wheat',
-      category: 'GRAIN',
+      categoryId: 'cat_1',
       status: 'ACTIVE',
     })
     expect(result.pagination).toEqual({ page: 2, limit: 5, total: 11, totalPages: 3 })

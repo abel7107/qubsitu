@@ -94,7 +94,7 @@ beforeEach(() => {
 
 describe('Product route authorization', () => {
   it.each([
-    ['post', '/api/products', { code: 'A', name: 'A', category: 'GRAIN', unit: 'KG', minimumStock: 0, sellingPrice: 0 }],
+    ['post', '/api/products', { code: 'A', name: 'A', categoryId: 'cat_1', unit: 'KG', minimumStock: 0, sellingPrice: 0 }],
     ['get', '/api/products', undefined],
     ['get', '/api/products/product_1', undefined],
     ['get', '/api/products/product_1/prices', undefined],
@@ -108,7 +108,7 @@ describe('Product route authorization', () => {
   })
 
   it.each([
-    ['post', '/api/products', { code: 'A', name: 'A', category: 'GRAIN', unit: 'KG', minimumStock: 0, sellingPrice: 0 }],
+    ['post', '/api/products', { code: 'A', name: 'A', categoryId: 'cat_1', unit: 'KG', minimumStock: 0, sellingPrice: 0 }],
     ['patch', '/api/products/product_1', { name: 'Updated' }],
     ['patch', '/api/products/product_1/status', { status: 'INACTIVE' }],
   ] as const)('rejects non-Manager product writes on %s %s', async (method, path, body) => {
@@ -126,7 +126,7 @@ describe('Product endpoints', () => {
     const response = await request(app).post('/api/products').send({
       code: 'GRN-WHT-001',
       name: 'Wheat',
-      category: 'GRAIN',
+      categoryId: 'cat_1',
       unit: 'QT',
       minimumStock: 10,
       sellingPrice: 3100,
@@ -134,7 +134,7 @@ describe('Product endpoints', () => {
     expect(response.status).toBe(201)
     expect(response.body.data.product.code).toBe('GRN-WHT-001')
     expect(mockRegister).toHaveBeenCalledWith(
-      expect.objectContaining({ category: 'GRAIN', unit: 'QT' }),
+      expect.objectContaining({ categoryId: 'cat_1', unit: 'QT' }),
       'user_1',
     )
   })
@@ -143,7 +143,7 @@ describe('Product endpoints', () => {
     const invalidBag = await request(app).post('/api/products').send({
       code: 'BAG-1',
       name: 'Bag product',
-      category: 'SEEDS',
+      categoryId: 'cat_1',
       unit: 'BAG',
       minimumStock: 1,
       sellingPrice: 2,
@@ -151,7 +151,7 @@ describe('Product endpoints', () => {
     const inventory = await request(app).post('/api/products').send({
       code: 'KG-1',
       name: 'Wheat',
-      category: 'GRAIN',
+      categoryId: 'cat_1',
       unit: 'KG',
       minimumStock: 1,
       sellingPrice: 2,
@@ -168,7 +168,7 @@ describe('Product endpoints', () => {
       pagination: { page: 2, limit: 5, total: 6, totalPages: 2 },
     })
     const response = await request(app).get(
-      '/api/products?page=2&limit=5&search=Wheat&category=GRAIN&status=ACTIVE',
+      '/api/products?page=2&limit=5&search=Wheat&categoryId=cat_1&status=ACTIVE',
     )
     expect(response.status).toBe(200)
     expect(response.body.data.pagination.totalPages).toBe(2)
@@ -176,7 +176,7 @@ describe('Product endpoints', () => {
       page: 2,
       limit: 5,
       search: 'Wheat',
-      category: 'GRAIN',
+      categoryId: 'cat_1',
       status: 'ACTIVE',
     })
   })

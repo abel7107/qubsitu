@@ -31,6 +31,7 @@ const groups: Group[] = [
   ]},
   { title: 'Inventory', items: [
     { label: 'Products', path: '/products', icon: Package },
+    { label: 'Categories', path: '/product-categories', icon: ClipboardList },
     { label: 'Sales', path: '/sales', icon: Receipt },
     { label: 'Returns', path: '/returns', icon: RotateCcw },
   ]},

@@ -22,6 +22,7 @@ import SaleDetailsPage from '../features/sales/pages/SaleDetailsPage'
 import NewSalePage from '../features/sales/pages/NewSalePage'
 import ProductListPage from '../features/products/pages/ProductListPage'
 import ProductDetailsPage from '../features/products/pages/ProductDetailsPage'
+import CategoryListPage from '../features/product-categories/CategoryListPage'
 import MembersPage from '../features/parties/pages/MembersPage'
 import PartiesPage from '../features/parties/pages/PartiesPage'
 import CustomersPage from '../features/parties/pages/CustomersPage'
@@ -71,6 +72,7 @@ export const router = createBrowserRouter([
       { path: 'sales/:id', element: <SaleDetailsPage /> },
       { path: 'products', element: <ProductListPage /> },
       { path: 'products/:id', element: <ProductDetailsPage /> },
+      { path: 'product-categories', element: <CategoryListPage /> },
       { path: 'parties', element: <PartiesPage /> },
       { path: 'parties/members', element: <MembersPage /> },
       { path: 'parties/customers', element: <CustomersPage /> },

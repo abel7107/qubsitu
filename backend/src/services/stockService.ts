@@ -82,7 +82,9 @@ function balanceRecord(
     id: string
     code: string
     name: string
-    category: string
+    categoryId: string
+    categoryName: string
+    categoryIsActive: boolean
     unit: string
     status: string
     minimumStock: Prisma.Decimal
@@ -95,7 +97,7 @@ function balanceRecord(
     productId: product.id,
     productCode: product.code,
     productName: product.name,
-    category: product.category,
+    category: product.categoryName,
     productStatus: product.status,
     unit: product.unit,
     quantity,
@@ -107,6 +109,38 @@ function balanceRecord(
   }
 }
 
+function productToBalanceRecord(product: {
+  id: string
+  code: string
+  name: string
+  category: { id: string; name: string; isActive: boolean } | null
+  unit: string
+  status: string
+  minimumStock: Prisma.Decimal
+}): {
+  id: string
+  code: string
+  name: string
+  categoryId: string
+  categoryName: string
+  categoryIsActive: boolean
+  unit: string
+  status: string
+  minimumStock: Prisma.Decimal
+} {
+  return {
+    id: product.id,
+    code: product.code,
+    name: product.name,
+    categoryId: product.category?.id ?? '',
+    categoryName: product.category?.name ?? '',
+    categoryIsActive: product.category?.isActive ?? false,
+    unit: product.unit,
+    status: product.status,
+    minimumStock: product.minimumStock,
+  }
+}
+
 function mapRawBalance(row: RawStockBalance): StockBalanceRecord {
   const quantity = decimal(row.quantity)
   const weightedAverageCost = decimal(row.weightedAverageCost)
@@ -115,7 +149,7 @@ function mapRawBalance(row: RawStockBalance): StockBalanceRecord {
     productId: row.productId,
     productCode: row.productCode,
     productName: row.productName,
-    category: row.category,
+    category: row.categoryName,
     productStatus: row.productStatus,
     unit: row.unit,
     quantity,
@@ -195,7 +229,7 @@ async function existingBalanceRecord(
   if (!product) throw createError('Product not found', 404)
   const current = await stockRepository.findBalance(product.id, tx)
   return balanceRecord(
-    product,
+    productToBalanceRecord(product),
     current?.quantity ?? zero,
     current?.weightedAverageCost ?? zero,
     current !== null,
@@ -257,7 +291,7 @@ async function recordStockIn(
       )
       return {
         movement,
-        balance: balanceRecord(product, newQuantity, newWac, true),
+        balance: balanceRecord(productToBalanceRecord(product), newQuantity, newWac, true),
       }
     })
   } catch (error) {
@@ -316,7 +350,7 @@ async function recordStockOut(
       )
       return {
         movement,
-        balance: balanceRecord(product, newQuantity, currentWac, true),
+        balance: balanceRecord(productToBalanceRecord(product), newQuantity, currentWac, true),
       }
     })
   } catch (error) {
@@ -345,7 +379,7 @@ export const stockService = {
     if (!result) throw createError('Product not found', 404)
     const balance = result.stockBalance
     return balanceRecord(
-      result,
+      productToBalanceRecord(result),
       balance?.quantity ?? zero,
       balance?.weightedAverageCost ?? zero,
       balance !== null,
@@ -526,7 +560,7 @@ export const stockService = {
         return {
           adjustment: approved,
           movement,
-          balance: balanceRecord(product, newQuantity, wac, true),
+          balance: balanceRecord(productToBalanceRecord(product), newQuantity, wac, true),
         }
       })
     } catch (error) {

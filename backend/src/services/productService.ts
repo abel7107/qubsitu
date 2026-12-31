@@ -62,11 +62,19 @@ export const productService = {
 
     try {
       return await productRepository.transaction(async (tx) => {
+        const category = await tx.productCategory.findUnique({
+          where: { id: input.categoryId },
+        })
+        if (!category) throw createError('Category not found', 404)
+        if (!category.isActive) {
+          throw createError('Cannot create a product in an inactive category', 400)
+        }
+
         const product = await productRepository.create(
           {
             code: input.code.trim(),
             name: input.name.trim(),
-            category: input.category,
+            category: { connect: { id: input.categoryId } },
             description: input.description?.trim() || null,
             unit: input.unit,
             bagWeightKg: input.bagWeightKg === undefined ? null : decimal(input.bagWeightKg),
@@ -99,7 +107,7 @@ export const productService = {
       page: query.page,
       limit: query.limit,
       search: query.search,
-      category: query.category,
+      categoryId: query.categoryId,
       status: query.status,
     })
     return {
@@ -159,6 +167,17 @@ export const productService = {
               ? null
               : Number(existing.bagWeightKg)
         validateMeasurement(unit, bagWeightKg)
+
+        if (input.categoryId !== undefined && input.categoryId !== existing.categoryId) {
+          const category = await tx.productCategory.findUnique({
+            where: { id: input.categoryId },
+          })
+          if (!category) throw createError('Category not found', 404)
+          if (!category.isActive) {
+            throw createError('Cannot assign a product to an inactive category', 400)
+          }
+        }
+
         if (input.minimumStock !== undefined) {
           validateNonnegative(input.minimumStock, 'Minimum stock')
         }
@@ -173,7 +192,9 @@ export const productService = {
           id,
           {
             ...(input.name !== undefined && { name: input.name.trim() }),
-            ...(input.category !== undefined && { category: input.category }),
+            ...(input.categoryId !== undefined && {
+              category: { connect: { id: input.categoryId } },
+            }),
             ...(input.description !== undefined && {
               description: input.description?.trim() || null,
             }),

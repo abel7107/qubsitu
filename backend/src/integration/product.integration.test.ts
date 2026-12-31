@@ -21,13 +21,16 @@ function productInput(
   return {
     code: `INT-${runSuffix}-${value}`,
     name: `INT Product ${runSuffix}-${value}`,
-    category: 'GRAIN' as const,
+    categoryId: grainCategoryId,
     unit: 'KG' as const,
     minimumStock: 2,
     sellingPrice: 100,
     ...overrides,
   }
 }
+
+let grainCategoryId = ''
+let seedsCategoryId = ''
 
 async function registerProduct(
   input: Parameters<typeof productService.register>[0],
@@ -39,6 +42,14 @@ async function registerProduct(
 
 beforeAll(async () => {
   await connectDb()
+  const grain = await prisma.productCategory.create({
+    data: { name: 'Grain', description: 'Cereal grains', isActive: true },
+  })
+  grainCategoryId = grain.id
+  const seeds = await prisma.productCategory.create({
+    data: { name: 'Seeds', description: 'Planting seeds', isActive: true },
+  })
+  seedsCategoryId = seeds.id
   const employee = await prisma.employee.create({
     data: {
       employeeNumber: `INT-PRODUCT-${runSuffix}`,
@@ -70,6 +81,10 @@ afterEach(async () => {
 afterAll(async () => {
   if (managerId) await prisma.user.delete({ where: { id: managerId } })
   if (employeeId) await prisma.employee.delete({ where: { id: employeeId } })
+  if (grainCategoryId)
+    await prisma.productCategory.delete({ where: { id: grainCategoryId } })
+  if (seedsCategoryId)
+    await prisma.productCategory.delete({ where: { id: seedsCategoryId } })
   await disconnectDb()
 })
 
@@ -77,7 +92,7 @@ describe('Product Management integration (real PostgreSQL)', () => {
   it('creates initial price history and supports bag and organization-free product identity', async () => {
     const product = await registerProduct(
       productInput(nextSequence(), {
-        category: 'SEEDS',
+        categoryId: seedsCategoryId,
         unit: 'BAG',
         bagWeightKg: 10,
       }),
@@ -132,7 +147,10 @@ describe('Product Management integration (real PostgreSQL)', () => {
   it('searches, filters and paginates server-side', async () => {
     const first = await registerProduct(productInput(nextSequence()))
     const second = await registerProduct(
-      productInput(nextSequence(), { category: 'SEEDS', unit: 'BAG', bagWeightKg: 2 }),
+      productInput(
+        nextSequence(),
+        { categoryId: seedsCategoryId, unit: 'BAG', bagWeightKg: 2 },
+      ),
     )
     await productService.updateStatus(second.id, 'INACTIVE')
 
@@ -140,7 +158,7 @@ describe('Product Management integration (real PostgreSQL)', () => {
       page: 1,
       limit: 1,
       search: `INT Product ${runSuffix}`,
-      category: 'GRAIN',
+      categoryId: grainCategoryId,
       status: 'ACTIVE',
     })
     expect(result.products).toHaveLength(1)
@@ -151,7 +169,7 @@ describe('Product Management integration (real PostgreSQL)', () => {
       page: 1,
       limit: 10,
       search: second.code,
-      category: 'SEEDS',
+      categoryId: seedsCategoryId,
       status: 'INACTIVE',
     })
     expect(byCode.products.map((item) => item.id)).toContain(second.id)

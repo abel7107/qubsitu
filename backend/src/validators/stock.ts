@@ -59,7 +59,7 @@ export const listStockBalancesQuerySchema = z.object({
     (value) => (typeof value === 'string' && value.trim() === '' ? undefined : value),
     z.string().trim().min(1).max(200).optional(),
   ),
-  category: z.enum(['GRAIN', 'SEEDS', 'FERTILIZERS']).optional(),
+  category: z.string().trim().min(1).optional(),
   stockStatus: stockStatusSchema.optional(),
   productStatus: z.enum(['ACTIVE', 'INACTIVE']).optional(),
 })

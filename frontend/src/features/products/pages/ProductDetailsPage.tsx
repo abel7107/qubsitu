@@ -77,7 +77,7 @@ export default function ProductDetailsPage() {
         <Card className="space-y-2 p-4">
           <h2 className="text-base font-semibold text-text-primary">Product Information</h2>
           <p><span className="font-medium">Code:</span> {product.code}</p>
-          <p><span className="font-medium">Category:</span> {product.category}</p>
+          <p><span className="font-medium">Category:</span> {product.categoryName}</p>
           <p><span className="font-medium">Unit:</span> {product.unit}</p>
           {product.unit === 'bag' && (
             <p><span className="font-medium">Bag weight:</span> {product.bagWeightKg} kg</p>

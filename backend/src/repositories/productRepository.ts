@@ -15,7 +15,7 @@ export interface ProductListFilters {
   page: number
   limit: number
   search?: string
-  category?: Prisma.ProductWhereInput['category']
+  categoryId?: Prisma.ProductWhereInput['categoryId']
   status?: Prisma.ProductWhereInput['status']
 }
 
@@ -59,7 +59,7 @@ export const productRepository = {
     filters: ProductListFilters,
   ): Promise<{ items: Product[]; total: number }> {
     const where: Prisma.ProductWhereInput = {}
-    if (filters.category) where.category = filters.category
+    if (filters.categoryId) where.categoryId = filters.categoryId
     if (filters.status) where.status = filters.status
     if (filters.search) {
       where.OR = [

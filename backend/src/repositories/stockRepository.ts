@@ -55,7 +55,9 @@ export interface RawStockBalance {
   productId: string
   productCode: string
   productName: string
-  category: string
+  categoryId: string
+  categoryName: string
+  categoryIsActive: boolean
   unit: string
   productStatus: string
   quantity: string
@@ -81,7 +83,10 @@ export const stockRepository = {
   },
 
   async findProduct(id: string, tx: Prisma.TransactionClient) {
-    return tx.product.findUnique({ where: { id } })
+    return tx.product.findUnique({
+      where: { id },
+      include: { category: { select: { id: true, name: true, isActive: true } } },
+    })
   },
 
   async findBalance(productId: string, tx: Prisma.TransactionClient) {
@@ -254,7 +259,7 @@ export const stockRepository = {
       )
     }
     if (filters.category) {
-      whereParts.push(Prisma.sql`p."category" = ${filters.category}::"ProductCategory"`)
+      whereParts.push(Prisma.sql`p."categoryId" = ${filters.category}`)
     }
     if (filters.productStatus) {
       whereParts.push(Prisma.sql`p."status" = ${filters.productStatus}::"ProductStatus"`)
@@ -271,6 +276,7 @@ export const stockRepository = {
       : Prisma.empty
     const select = Prisma.sql`
       FROM "Product" p
+      JOIN "ProductCategory" c ON c."id" = p."categoryId"
       LEFT JOIN "StockBalance" b ON b."productId" = p."id"
       ${where}
     `
@@ -280,7 +286,9 @@ export const stockRepository = {
           p."id" AS "productId",
           p."code" AS "productCode",
           p."name" AS "productName",
-          p."category"::text AS "category",
+          p."categoryId" AS "categoryId",
+          c."name" AS "categoryName",
+          c."isActive" AS "categoryIsActive",
           p."unit"::text AS "unit",
           p."status"::text AS "productStatus",
           COALESCE(b."quantity", 0)::text AS "quantity",
@@ -302,7 +310,10 @@ export const stockRepository = {
   async findBalanceDetail(productId: string) {
     return prisma.product.findUnique({
       where: { id: productId },
-      include: { stockBalance: true },
+      include: {
+        stockBalance: true,
+        category: { select: { id: true, name: true, isActive: true } },
+      },
     })
   },
 }

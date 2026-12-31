@@ -8,6 +8,7 @@ import memberRouter from './routes/member'
 import customerRouter from './routes/customer'
 import supplierRouter from './routes/supplier'
 import productRouter from './routes/product'
+import productCategoryRouter from './routes/product-category'
 import stockRouter from './routes/stock'
 
 export function createApp(): Application {
@@ -31,6 +32,7 @@ export function createApp(): Application {
   app.use('/api', customerRouter)
   app.use('/api', supplierRouter)
   app.use('/api', productRouter)
+  app.use('/api', productCategoryRouter)
   app.use('/api', stockRouter)
 
   app.use(notFoundMiddleware)

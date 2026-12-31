@@ -3,25 +3,25 @@ import { Link } from 'react-router-dom'
 import { Badge, Button, Card, Input, Select, Textarea } from '../../../components/ui'
 import { useAuth } from '../../../contexts/authContext'
 import { productService } from '../../../services/products/productService'
+import { categoryService } from '../../../services/categories/categoryService'
 import type {
   CreateProductInput,
   UpdateProductInput,
 } from '../../../services/products/productService'
 import type {
   Product,
-  ProductCategory,
   ProductStatus,
   ProductUnit,
 } from '../types'
+import type { ProductCategory } from '../../../services/categories/categoryService'
 
-const categories: ProductCategory[] = ['Grain', 'Seeds', 'Fertilizers']
 const units: ProductUnit[] = ['kg', 'qt', 'bag']
 const money = (amount: number) => amount.toFixed(2)
 
 interface ProductForm {
   code: string
   name: string
-  category: ProductCategory
+  categoryId: string
   description: string
   unit: ProductUnit
   bagWeightKg: string
@@ -29,11 +29,12 @@ interface ProductForm {
   sellingPrice: string
 }
 
-function emptyForm(): ProductForm {
+function emptyForm(categories: ProductCategory[]): ProductForm {
+  const active = categories.find((c) => c.isActive)
   return {
     code: '',
     name: '',
-    category: 'Grain',
+    categoryId: active?.id ?? '',
     description: '',
     unit: 'kg',
     bagWeightKg: '',
@@ -46,6 +47,7 @@ export default function ProductListPage() {
   const { role } = useAuth()
   const isManager = role === 'MANAGER'
   const [products, setProducts] = useState<Product[]>([])
+  const [categories, setCategories] = useState<ProductCategory[]>([])
   const [pagination, setPagination] = useState({
     page: 1,
     limit: 10,
@@ -53,7 +55,7 @@ export default function ProductListPage() {
     totalPages: 0,
   })
   const [query, setQuery] = useState('')
-  const [category, setCategory] = useState<ProductCategory | ''>('')
+  const [categoryId, setCategoryId] = useState<string>('')
   const [status, setStatus] = useState<ProductStatus | ''>('')
   const [page, setPage] = useState(1)
   const [reloadKey, setReloadKey] = useState(0)
@@ -64,19 +66,32 @@ export default function ProductListPage() {
   const [showForm, setShowForm] = useState(false)
   const [editing, setEditing] = useState<Product | null>(null)
   const [deactivating, setDeactivating] = useState<Product | null>(null)
-  const [form, setForm] = useState<ProductForm>(emptyForm())
+  const [form, setForm] = useState<ProductForm>(emptyForm([]))
   const [formError, setFormError] = useState('')
   const [saving, setSaving] = useState(false)
   const savingRef = useRef(false)
 
   useEffect(() => {
     let active = true
+    void categoryService
+      .list({ page: 1, limit: 100 })
+      .then((result) => {
+        if (active) setCategories(result.items)
+      })
+      .catch((error: unknown) => {
+        if (active) {
+          setLoadError(
+            error instanceof Error ? error.message : 'Unable to load categories.',
+          )
+        }
+      })
+
     void productService
       .list({
         page,
         limit: 10,
         search: query,
-        category: category || undefined,
+        categoryId: categoryId || undefined,
         status: status || undefined,
       })
       .then((result) => {
@@ -97,11 +112,11 @@ export default function ProductListPage() {
     return () => {
       active = false
     }
-  }, [page, query, category, status, reloadKey])
+  }, [page, query, categoryId, status, reloadKey])
 
   const openCreate = () => {
     setEditing(null)
-    setForm(emptyForm())
+    setForm(emptyForm(categories))
     setFormError('')
     setActionError('')
     setShowForm(true)
@@ -112,7 +127,7 @@ export default function ProductListPage() {
     setForm({
       code: product.code,
       name: product.name,
-      category: product.category,
+      categoryId: product.categoryId,
       description: product.description ?? '',
       unit: product.unit,
       bagWeightKg:
@@ -158,10 +173,14 @@ export default function ProductListPage() {
       setFormError('Bag products require a positive bag weight.')
       return
     }
+    if (!form.categoryId) {
+      setFormError('Category is required.')
+      return
+    }
 
     const productInput = {
       name: form.name.trim(),
-      category: form.category,
+      categoryId: form.categoryId,
       description: form.description.trim(),
       unit: form.unit,
       minimumStock,
@@ -227,6 +246,7 @@ export default function ProductListPage() {
   }
 
   const totalPages = Math.max(1, pagination.totalPages)
+  const activeCategories = categories.filter((c) => c.isActive)
 
   return (
     <div className="space-y-4">
@@ -272,16 +292,20 @@ export default function ProductListPage() {
             }}
           />
           <Select
-            value={category}
+            value={categoryId}
             onChange={(event) => {
               setLoading(true)
               setLoadError('')
-              setCategory(event.target.value as ProductCategory | '')
+              setCategoryId(event.target.value)
               setPage(1)
             }}
           >
             <option value="">All categories</option>
-            {categories.map((item) => <option key={item}>{item}</option>)}
+            {categories.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.name}
+              </option>
+            ))}
           </Select>
           <Select
             value={status}
@@ -302,7 +326,7 @@ export default function ProductListPage() {
               setLoading(true)
               setLoadError('')
               setQuery('')
-              setCategory('')
+              setCategoryId('')
               setStatus('')
               setPage(1)
             }}
@@ -335,7 +359,7 @@ export default function ProductListPage() {
                 <tr key={product.id} className="border-b border-border">
                   <td className="py-2">{product.code}</td>
                   <td className="py-2">{product.name}</td>
-                  <td className="py-2">{product.category}</td>
+                  <td className="py-2">{product.categoryName}</td>
                   <td className="py-2">
                     {product.unit}{product.unit === 'bag' && product.bagWeightKg ? ` (${product.bagWeightKg} kg)` : ''}
                   </td>
@@ -432,10 +456,12 @@ export default function ProductListPage() {
                 <label className="space-y-1 text-sm font-medium">
                   Category
                   <Select
-                    value={form.category}
-                    onChange={(event) => setForm({ ...form, category: event.target.value as ProductCategory })}
+                    value={form.categoryId}
+                    onChange={(event) => setForm({ ...form, categoryId: event.target.value })}
                   >
-                    {categories.map((item) => <option key={item}>{item}</option>)}
+                    {activeCategories.map((item) => (
+                      <option key={item.id} value={item.id}>{item.name}</option>
+                    ))}
                   </Select>
                 </label>
                 <label className="space-y-1 text-sm font-medium">
@@ -444,7 +470,7 @@ export default function ProductListPage() {
                     value={form.unit}
                     onChange={(event) => setForm({ ...form, unit: event.target.value as ProductUnit })}
                   >
-                    {units.map((item) => <option key={item}>{item}</option>)}
+                    {units.map((item) => <option key={item} value={item}>{item}</option>)}
                   </Select>
                 </label>
                 {form.unit === 'bag' && (

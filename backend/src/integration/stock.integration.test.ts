@@ -9,6 +9,7 @@ let managerEmployeeId = ''
 let storeManagerEmployeeId = ''
 let managerId = ''
 let storeManagerId = ''
+let categoryId = ''
 let sequence = 0
 const runSuffix = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`
 
@@ -21,7 +22,7 @@ function productInput(value: string) {
   return {
     code: `INT-STOCK-${runSuffix}-${value}`,
     name: `INT Stock Product ${runSuffix}-${value}`,
-    category: 'GRAIN' as const,
+    categoryId,
     unit: 'KG' as const,
     minimumStock: 2,
     sellingPrice: 10,
@@ -47,6 +48,10 @@ function inInput(productId: string, value: string, quantity = 5, unitCost = 10) 
 
 beforeAll(async () => {
   await connectDb()
+  const category = await prisma.productCategory.create({
+    data: { name: 'Grain', description: 'Cereal grains', isActive: true },
+  })
+  categoryId = category.id
   const managerEmployee = await prisma.employee.create({
     data: {
       employeeNumber: `INT-STOCK-M-${runSuffix}`,
@@ -100,6 +105,7 @@ afterAll(async () => {
   if (storeManagerEmployeeId) {
     await prisma.employee.delete({ where: { id: storeManagerEmployeeId } })
   }
+  if (categoryId) await prisma.productCategory.delete({ where: { id: categoryId } })
   await disconnectDb()
 })
 
