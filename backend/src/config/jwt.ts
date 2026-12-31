@@ -24,7 +24,6 @@ export function signAccessToken(payload: TokenPayload): string {
       issuer: env.JWT_ISSUER,
       audience: env.JWT_AUDIENCE,
       expiresIn: env.JWT_EXPIRES_IN as StringValue,
-      subject: payload.userId,
     },
   )
 }
