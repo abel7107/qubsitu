@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { Menu, Bell, User } from 'lucide-react'
-import { useLocation, Link } from 'react-router-dom'
+import { Menu, Bell, User, LogOut } from 'lucide-react'
+import { useLocation, Link, useNavigate } from 'react-router-dom'
 import { initialNotifications } from '../../features/notifications/data/demoData'
+import { useAuth } from '../../contexts/authContext'
 
 const titles: Record<string, string> = {
   '/': 'Overview',
@@ -30,6 +31,13 @@ export function Topbar({ onToggleSidebar }: Props) {
   const title = titles[location.pathname] ?? 'Qubsitu'
   const [open, setOpen] = useState(false)
   const unread = initialNotifications.filter((n) => !n.read).length
+  const { logout, isLoading } = useAuth()
+  const navigate = useNavigate()
+
+  const handleSignOut = async () => {
+    await logout()
+    navigate('/login', { replace: true })
+  }
 
   return (
     <header className="flex h-14 items-center justify-between border-b border-border bg-surface px-4">
@@ -69,6 +77,15 @@ export function Topbar({ onToggleSidebar }: Props) {
         </div>
         <button type="button" className="inline-flex h-9 w-9 items-center justify-center rounded-md text-text-secondary hover:bg-background" aria-label="User profile">
           <User className="h-5 w-5" />
+        </button>
+        <button
+          type="button"
+          onClick={handleSignOut}
+          disabled={isLoading}
+          className="inline-flex h-9 w-9 items-center justify-center rounded-md text-text-secondary hover:bg-background"
+          aria-label="Sign out"
+        >
+          <LogOut className="h-5 w-5" />
         </button>
       </div>
     </header>

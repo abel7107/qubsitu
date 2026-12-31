@@ -39,7 +39,7 @@ export default function StoreManagerDashboardPage() {
             <TableHeader>
               <TableRow>
                 <TableHead>Purchase reference</TableHead>
-                <TableHead>Supplier or farmer</TableHead>
+                <TableHead>Supplier</TableHead>
                 <TableHead>Purchase date</TableHead>
                 <TableHead>Expected quantity</TableHead>
                 <TableHead>Receiving status</TableHead>

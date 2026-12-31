@@ -1,5 +1,5 @@
 export type StockStatus = 'In Stock' | 'Low Stock' | 'Out of Stock'
-export type MovementType = 'Opening Stock' | 'Farmer Purchase Receipt' | 'Supplier Purchase Receipt' | 'Sale' | 'Customer Return' | 'Stock Adjustment Increase' | 'Stock Adjustment Decrease' | 'Damaged Stock' | 'Stock Disposal'
+export type MovementType = 'Opening Stock' | 'Supplier Purchase Receipt' | 'Sale' | 'Customer Return' | 'Stock Adjustment Increase' | 'Stock Adjustment Decrease' | 'Damaged Stock' | 'Stock Disposal'
 export type AdjustmentStatus = 'Pending' | 'Approved' | 'Rejected' | 'Cancelled'
 
 export interface InventoryItem {

@@ -1,9 +1,9 @@
 import { NavLink } from 'react-router-dom'
 import {
   LayoutDashboard, Users, Package, ShoppingCart,
-  ShoppingBag, Building2, Tractor, History,
+  ShoppingBag, Building2, History,
   Receipt, RotateCcw, CreditCard, Wallet, UserCog, BarChart3,
-  Bell, Settings,
+  Bell, Settings, ClipboardList, AlertTriangle,
 } from 'lucide-react'
 
 interface NavItem { label: string; path: string; icon: typeof LayoutDashboard }
@@ -12,17 +12,20 @@ interface Group { title: string; items: NavItem[] }
 const groups: Group[] = [
   { title: 'Overview', items: [{ label: 'Overview', path: '/', icon: LayoutDashboard }] },
   { title: 'Parties', items: [
+    { label: 'Parties', path: '/parties', icon: Users },
     { label: 'Members', path: '/parties/members', icon: Users },
     { label: 'Customers', path: '/parties/customers', icon: ShoppingBag },
     { label: 'Suppliers', path: '/parties/suppliers', icon: Building2 },
   ]},
   { title: 'Stock Management', items: [
+    { label: 'Inventory Balances', path: '/inventory', icon: BarChart3 },
+    { label: 'Low Stock', path: '/inventory/low-stock', icon: AlertTriangle },
+    { label: 'Adjustments', path: '/inventory/adjustments', icon: ClipboardList },
     { label: 'Stock In', path: '/stock/in', icon: Package },
     { label: 'Stock Out', path: '/stock/out', icon: Package },
     { label: 'Stock Movements', path: '/stock/movements', icon: Package },
   ]},
   { title: 'Purchasing Management', items: [
-    { label: 'Farmer Purchases', path: '/purchases/farmers', icon: Tractor },
     { label: 'Supplier Purchases', path: '/purchases/suppliers', icon: ShoppingCart },
     { label: 'Purchase History', path: '/purchases/history', icon: History },
   ]},
@@ -71,6 +74,7 @@ export function Sidebar({ collapsed, onNavigate }: Props) {
               <NavLink
                 key={item.path}
                 to={item.path}
+                end={item.path === '/parties'}
                 onClick={onNavigate}
                 className={({ isActive }) =>
                   `flex items-center gap-3 rounded-md px-2 py-2 text-sm transition-colors ${collapsed ? 'justify-center' : ''} ${

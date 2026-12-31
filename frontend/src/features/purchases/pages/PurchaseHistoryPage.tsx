@@ -9,7 +9,7 @@ export default function PurchaseHistoryPage() {
         <div className="overflow-x-auto">
           <table className="min-w-[900px] w-full text-sm">
             <thead className="border-b border-border text-left text-text-secondary">
-              <tr><th className="py-2">Reference</th><th className="py-2">Date</th><th className="py-2">Type</th><th className="py-2">Farmer/Supplier</th><th className="py-2">Items</th><th className="py-2">Total</th><th className="py-2">Paid</th><th className="py-2">Outstanding</th><th className="py-2">Payment status</th><th className="py-2">Receiving status</th><th className="py-2">Buyer</th></tr>
+              <tr><th className="py-2">Reference</th><th className="py-2">Date</th><th className="py-2">Type</th><th className="py-2">Supplier</th><th className="py-2">Items</th><th className="py-2">Total</th><th className="py-2">Paid</th><th className="py-2">Outstanding</th><th className="py-2">Payment status</th><th className="py-2">Receiving status</th><th className="py-2">Buyer</th></tr>
             </thead>
             <tbody>
               {purchases.map((p) => (

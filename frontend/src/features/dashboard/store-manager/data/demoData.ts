@@ -15,7 +15,6 @@ export const kpis = [
 
 export const goodsReceipts: GoodsReceipt[] = [
   { reference: 'PUR-00091', party: 'Green Supply Co.', date: '2026-12-27', expectedQty: '200', status: 'Pending receipt' },
-  { reference: 'PUR-00088', party: 'Highland Farmers', date: '2026-12-26', expectedQty: '150', status: 'Partially received' },
 ]
 
 export const inventoryAlerts: LowStockItem[] = [

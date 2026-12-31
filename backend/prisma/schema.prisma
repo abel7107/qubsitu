@@ -1,0 +1,305 @@
+// Prisma Schema - Qubsitu Cooperative Inventory Management System
+// Phase 2: Authentication and Role-Based Access Control foundation.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// System metadata table used for database connectivity health checks.
+model SystemHealth {
+  id        Int      @id @default(1)
+  updatedAt DateTime @updatedAt
+}
+
+// Employee identity record. Distinct from the User account.
+// An employee can exist without a User account (e.g. before credentials issued).
+model Employee {
+  id             String         @id @default(cuid())
+  employeeNumber String         @unique
+  fullName       String
+  phone          String?
+  email          String?
+  address        String?
+  status         EmployeeStatus @default(ACTIVE)
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  user User?
+  stockMovements StockMovement[]   @relation("StockMovementRecordedBy")
+  stockAdjustmentsRequested StockAdjustment[] @relation("StockAdjustmentRequestedBy")
+  stockAdjustmentsDecided StockAdjustment[] @relation("StockAdjustmentDecidedBy")
+
+  @@index([employeeNumber])
+  @@index([status])
+}
+
+enum EmployeeStatus {
+  ACTIVE
+  INACTIVE
+}
+
+// User account linked one-to-one with an Employee.
+// Used for authentication and authorization.
+model User {
+  id           String        @id @default(cuid())
+  email        String        @unique
+  passwordHash String
+  role         Role          @default(SELLER)
+  status       AccountStatus @default(ACTIVE)
+  tokenVersion Int           @default(0)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  employee   Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  employeeId String   @unique
+  productPriceHistory ProductPriceHistory[]
+
+  @@index([email])
+  @@index([role])
+  @@index([status])
+}
+
+enum Role {
+  MANAGER
+  STORE_MANAGER
+  BUYER
+  SELLER
+  CASHIER
+}
+
+enum AccountStatus {
+  ACTIVE
+  INACTIVE
+}
+
+// Core identity record representing a real-world individual or organization.
+// Party status is independent of any relationship-specific status.
+model Party {
+  id            String      @id @default(cuid())
+  type          PartyType
+  name          String
+  phone         String
+  email         String?
+  address       String
+  contactPerson String?
+  status        PartyStatus @default(ACTIVE)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  member        Member?
+  customer      Customer?
+  supplier      Supplier?
+
+  @@index([type])
+  @@index([status])
+  @@index([name])
+}
+
+enum PartyType {
+  INDIVIDUAL
+  ORGANIZATION
+}
+
+enum PartyStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+}
+
+model Member {
+  id               String      @id @default(cuid())
+  partyId          String      @unique
+  membershipNumber String      @unique
+  gender           Gender
+  registrationDate DateTime    @db.Date
+  status           PartyStatus @default(ACTIVE)
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+
+  party Party @relation(fields: [partyId], references: [id], onDelete: Restrict)
+
+  @@index([status])
+  @@index([createdAt, id])
+}
+
+model Customer {
+  id        String      @id @default(cuid())
+  partyId   String      @unique
+  status    PartyStatus @default(ACTIVE)
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+
+  party Party @relation(fields: [partyId], references: [id], onDelete: Restrict)
+
+  @@index([status])
+}
+
+model Supplier {
+  id        String      @id @default(cuid())
+  partyId   String      @unique
+  status    PartyStatus @default(ACTIVE)
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+
+  party Party @relation(fields: [partyId], references: [id], onDelete: Restrict)
+
+  @@index([status])
+}
+
+enum ProductCategory {
+  GRAIN
+  SEEDS
+  FERTILIZERS
+}
+
+enum ProductUnit {
+  KG
+  QT
+  BAG
+}
+
+enum ProductStatus {
+  ACTIVE
+  INACTIVE
+}
+
+model Product {
+  id            String          @id @default(cuid())
+  code          String          @unique
+  name          String
+  category      ProductCategory
+  description   String?
+  unit          ProductUnit
+  bagWeightKg   Decimal?        @db.Decimal(12, 3)
+  minimumStock  Decimal         @db.Decimal(12, 3)
+  sellingPrice  Decimal         @db.Decimal(12, 2)
+  status        ProductStatus   @default(ACTIVE)
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  priceHistory ProductPriceHistory[]
+  stockBalance StockBalance?
+  stockMovements StockMovement[]
+  stockAdjustments StockAdjustment[]
+
+  @@index([name])
+  @@index([category])
+  @@index([status])
+}
+
+model ProductPriceHistory {
+  id            String   @id @default(cuid())
+  productId     String
+  previousPrice Decimal? @db.Decimal(12, 2)
+  newPrice      Decimal  @db.Decimal(12, 2)
+  effectiveDate DateTime @db.Date
+  changedBy     String
+  createdAt     DateTime @default(now())
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+  user    User    @relation(fields: [changedBy], references: [id], onDelete: Restrict)
+
+  @@index([productId, effectiveDate])
+  @@index([changedBy])
+}
+
+enum StockMovementType {
+  STOCK_IN
+  STOCK_OUT
+  ADJUSTMENT_IN
+  ADJUSTMENT_OUT
+}
+
+enum StockAdjustmentDirection {
+  INCREASE
+  DECREASE
+}
+
+enum StockAdjustmentStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model StockBalance {
+  id                 String   @id @default(cuid())
+  productId          String   @unique
+  quantity           Decimal  @default(0) @db.Decimal(14, 3)
+  weightedAverageCost Decimal  @default(0) @db.Decimal(14, 6)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@index([quantity])
+}
+
+model StockMovement {
+  id                    String            @id @default(cuid())
+  reference             String            @unique
+  idempotencyKey        String            @unique
+  productId             String
+  productCode           String
+  productName           String
+  type                  StockMovementType
+  quantity              Decimal           @db.Decimal(14, 3)
+  unit                  ProductUnit
+  unitCost              Decimal           @db.Decimal(14, 6)
+  totalCost             Decimal           @db.Decimal(18, 2)
+  balanceAfter          Decimal           @db.Decimal(14, 3)
+  source                String?
+  sourceReference       String?
+  reason                String?
+  adjustmentId          String?           @unique
+  recordedByEmployeeId  String
+  movementDate          DateTime          @default(now())
+  createdAt             DateTime          @default(now())
+
+  product     Product          @relation(fields: [productId], references: [id], onDelete: Restrict)
+  recordedBy  Employee         @relation("StockMovementRecordedBy", fields: [recordedByEmployeeId], references: [id], onDelete: Restrict)
+  adjustment  StockAdjustment? @relation(fields: [adjustmentId], references: [id], onDelete: Restrict)
+
+  @@index([productId, movementDate, id])
+  @@index([type, movementDate])
+  @@index([recordedByEmployeeId])
+}
+
+model StockAdjustment {
+  id                    String                    @id @default(cuid())
+  reference             String                    @unique
+  idempotencyKey        String                    @unique
+  productId             String
+  productCode           String
+  productName           String
+  direction             StockAdjustmentDirection
+  quantity              Decimal                   @db.Decimal(14, 3)
+  unit                  ProductUnit
+  reason                String
+  status                StockAdjustmentStatus     @default(PENDING)
+  requestedByEmployeeId String
+  decidedByEmployeeId   String?
+  rejectionReason       String?
+  requestedAt           DateTime                  @default(now())
+  decidedAt             DateTime?
+  createdAt             DateTime                  @default(now())
+  updatedAt             DateTime                  @updatedAt
+
+  product     Product       @relation(fields: [productId], references: [id], onDelete: Restrict)
+  requestedBy Employee      @relation("StockAdjustmentRequestedBy", fields: [requestedByEmployeeId], references: [id], onDelete: Restrict)
+  decidedBy   Employee?     @relation("StockAdjustmentDecidedBy", fields: [decidedByEmployeeId], references: [id], onDelete: Restrict)
+  movement    StockMovement?
+
+  @@index([productId, requestedAt])
+  @@index([status, requestedAt])
+  @@index([requestedByEmployeeId])
+  @@index([decidedByEmployeeId])
+}

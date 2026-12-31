@@ -1,10 +1,13 @@
 export type ProductCategory = 'Grain' | 'Seeds' | 'Fertilizers'
 export type ProductStatus = 'active' | 'inactive'
-export type ProductUnit = 'kg' | 'qt' | 'bag' | 'unit'
+export type ProductUnit = 'kg' | 'qt' | 'bag'
 
 export interface PriceHistoryEntry {
+  id?: string
+  previousPrice?: number | null
   price: number
   effectiveDate: string
+  changedBy?: string
 }
 
 export interface Product {
@@ -16,8 +19,6 @@ export interface Product {
   unit: ProductUnit
   bagWeightKg?: number
   minimumStock: number
-  currentStock: number
-  averageCost: number
   sellingPrice: number
   priceHistory: PriceHistoryEntry[]
   status: ProductStatus

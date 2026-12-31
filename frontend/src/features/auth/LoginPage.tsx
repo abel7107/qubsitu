@@ -1,19 +1,32 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Eye, EyeOff } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
 import { Button, Card, Checkbox, Input } from '../../components/ui'
-import { login } from '../../services/auth/authService'
+import { useAuth } from '../../contexts/authContext'
 
 export default function LoginPage() {
-  const [identifier, setIdentifier] = useState('')
+  const navigate = useNavigate()
+  const { login: signIn, isAuthenticated } = useAuth()
+
+  const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  // Remember me is preserved as a UI-only checkbox. The backend currently has no
+  // rememberMe / persistent-session functionality, so it is not wired to the API
+  // and does not affect the auth session (see completion report).
   const [rememberMe, setRememberMe] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
   const [loading, setLoading] = useState(false)
-  const [errors, setErrors] = useState<{ identifier?: string; password?: string; form?: string }>({})
+  const [errors, setErrors] = useState<{ email?: string; password?: string; form?: string }>({})
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      navigate('/', { replace: true })
+    }
+  }, [isAuthenticated, navigate])
 
   const validate = () => {
     const next: typeof errors = {}
-    if (!identifier.trim()) next.identifier = 'Email or username is required.'
+    if (!email.trim()) next.email = 'Email or username is required.'
     if (!password) next.password = 'Password is required.'
     setErrors(next)
     return Object.keys(next).length === 0
@@ -25,8 +38,11 @@ export default function LoginPage() {
     setLoading(true)
     setErrors({})
     try {
-      await login({ identifier: identifier.trim(), password, rememberMe })
+      await signIn(email.trim(), password)
+      navigate('/', { replace: true })
     } catch {
+      // Backend returns a generic "Invalid email or password" for failed
+      // logins; surface it without logging credentials or tokens.
       setErrors({ form: 'Unable to sign in. Please try again.' })
     } finally {
       setLoading(false)
@@ -46,15 +62,15 @@ export default function LoginPage() {
 
         <form className="space-y-4" onSubmit={handleSubmit} noValidate>
           <div className="space-y-1">
-            <label htmlFor="identifier" className="text-sm font-medium text-text-primary">Email or username</label>
+            <label htmlFor="email" className="text-sm font-medium text-text-primary">Email or username</label>
             <Input
-              id="identifier"
-              value={identifier}
-              onChange={(e) => setIdentifier(e.target.value)}
+              id="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
               autoComplete="username"
-              aria-invalid={Boolean(errors.identifier)}
+              aria-invalid={Boolean(errors.email)}
             />
-            {errors.identifier && <p className="text-sm text-error">{errors.identifier}</p>}
+            {errors.email && <p className="text-sm text-error">{errors.email}</p>}
           </div>
 
           <div className="space-y-1">

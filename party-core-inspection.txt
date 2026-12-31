@@ -1,0 +1,1317 @@
+]633;E;for file in frontend/src/features/parties/pages/PartiesPage.tsx frontend/src/features/parties/pages/PartyPage.tsx frontend/src/features/parties/pages/PartyProfilePage.tsx frontend/src/features/parties/context/PartyContext.tsx frontend/src/features/parties/context/partyContextValue.ts frontend/src/features/parties/context/useParties.ts frontend/src/features/parties/types/index.ts frontend/src/features/parties/data/demoData.ts frontend/src/features/parties/pages/SuppliersPage.tsx backend/src/routes/party.ts backend/src/controllers/partyController.ts backend/src/services/partyService.ts backend/src/repositories/partyRepository.ts backend/src/validators/party.ts;b3c39fdd-59f2-448b-922d-cb931fc54db8]633;C
+
+========== frontend/src/features/parties/pages/PartyProfilePage.tsx ==========
+
+
+import { useParams } from 'react-router-dom'
+import { Card, Badge } from '../../../components/ui'
+import { useParties } from '../context/useParties'
+
+export default function PartyProfilePage() {
+  const { id } = useParams()
+
+  const {
+    parties,
+    members,
+    customers,
+    suppliers,
+  } = useParties()
+
+  const party = parties.find((p) => p.id === id)
+
+  if (!party) {
+    return (
+      <div className="space-y-4">
+        <h1 className="text-2xl font-semibold text-text-primary">
+          Party Profile
+        </h1>
+
+        <Card className="p-4">
+          <p className="text-text-secondary">
+            Party not found.
+          </p>
+        </Card>
+      </div>
+    )
+  }
+
+  const member = members.find((item) => item.partyId === party.id)
+  const customer = customers.find((item) => item.partyId === party.id)
+  const supplier = suppliers.find((item) => item.partyId === party.id)
+
+  return (
+    <div className="space-y-4">
+      <h1 className="text-2xl font-semibold text-text-primary">
+        Party Profile
+      </h1>
+
+      <Card className="space-y-3 p-4">
+        <h2 className="text-lg font-semibold text-text-primary">
+          Party Information
+        </h2>
+
+        <p><span className="font-medium">Name:</span> {party.name}</p>
+        <p><span className="font-medium">Type:</span> {party.type}</p>
+        <p><span className="font-medium">Phone:</span> {party.phone}</p>
+        <p><span className="font-medium">Email:</span> {party.email ?? '-'}</p>
+        <p><span className="font-medium">Address:</span> {party.address}</p>
+
+        {party.type === 'organization' && (
+          <p>
+            <span className="font-medium">Contact person:</span>{' '}
+            {party.contactPerson ?? '-'}
+          </p>
+        )}
+
+        <p>
+          <span className="font-medium">Status:</span>{' '}
+          <Badge variant={party.status === 'active' ? 'success' : 'default'}>
+            {party.status}
+          </Badge>
+        </p>
+      </Card>
+
+      <Card className="space-y-3 p-4">
+        <h2 className="text-lg font-semibold text-text-primary">
+          Relationships
+        </h2>
+
+        <div className="flex flex-wrap gap-2">
+          {member && <Badge variant="success">Member</Badge>}
+          {customer && <Badge variant="info">Customer</Badge>}
+          {supplier && <Badge variant="info">Supplier</Badge>}
+
+          {!member && !customer && !supplier && (
+            <span className="text-sm text-text-secondary">
+              No registered relationships.
+            </span>
+          )}
+        </div>
+
+        {member && (
+          <div className="border-t border-border pt-3 text-sm space-y-1">
+            <p className="font-medium">Membership Information</p>
+            <p>Membership number: {member.membershipNumber}</p>
+            <p>Gender: {member.gender}</p>
+            <p>Registration date: {member.registrationDate}</p>
+            <p>Status: {member.status}</p>
+          </div>
+        )}
+      </Card>
+    </div>
+  )
+}
+
+
+========== frontend/src/features/parties/context/PartyContext.tsx ==========
+
+
+import {
+  useState,
+  type ReactNode,
+} from 'react'
+
+import {
+  parties as initialParties,
+  members as initialMembers,
+  customers as initialCustomers,
+  suppliers as initialSuppliers,
+} from '../data/demoData'
+
+import type {
+  Party,
+  Member,
+  Customer,
+  Supplier,
+} from '../types'
+
+import { PartyContext } from './partyContextValue'
+
+export function PartyProvider({ children }: { children: ReactNode }) {
+  const [parties, setParties] = useState<Party[]>(initialParties)
+  const [members, setMembers] = useState<Member[]>(initialMembers)
+  const [customers, setCustomers] = useState<Customer[]>(initialCustomers)
+  const [suppliers, setSuppliers] = useState<Supplier[]>(initialSuppliers)
+
+  // PARTY OPERATIONS
+
+  function addParty(data: Omit<Party, 'id'>): Party {
+    const party: Party = {
+      ...data,
+      id: crypto.randomUUID(),
+    }
+
+    setParties((current) => [...current, party])
+
+    return party
+  }
+
+  function updateParty(
+    id: string,
+    updates: Partial<Omit<Party, 'id'>>,
+  ): void {
+    if (!parties.some((party) => party.id === id)) {
+      throw new Error('Party does not exist.')
+    }
+
+    setParties((current) =>
+      current.map((party) =>
+        party.id === id ? { ...party, ...updates } : party,
+      ),
+    )
+  }
+
+  // MEMBER OPERATIONS
+
+  function addMember(data: Omit<Member, 'id'>): Member {
+    if (!parties.some((party) => party.id === data.partyId)) {
+      throw new Error('Selected Party does not exist.')
+    }
+
+    if (members.some((member) => member.partyId === data.partyId)) {
+      throw new Error('This Party is already registered as a member.')
+    }
+
+    if (
+      members.some(
+        (member) =>
+          member.membershipNumber.toLowerCase() ===
+          data.membershipNumber.trim().toLowerCase(),
+      )
+    ) {
+      throw new Error('Membership number already exists.')
+    }
+
+    const member: Member = {
+      ...data,
+      membershipNumber: data.membershipNumber.trim(),
+      id: crypto.randomUUID(),
+    }
+
+    setMembers((current) => [...current, member])
+
+    return member
+  }
+
+  function updateMember(
+    id: string,
+    updates: Partial<Omit<Member, 'id' | 'partyId'>>,
+  ): void {
+    const existingMember = members.find((member) => member.id === id)
+
+    if (!existingMember) {
+      throw new Error('Member does not exist.')
+    }
+
+    if (
+      updates.membershipNumber !== undefined &&
+      members.some(
+        (member) =>
+          member.id !== id &&
+          member.membershipNumber.toLowerCase() ===
+            updates.membershipNumber!.trim().toLowerCase(),
+      )
+    ) {
+      throw new Error('Membership number already exists.')
+    }
+
+    setMembers((current) =>
+      current.map((member) =>
+        member.id === id
+          ? {
+              ...member,
+              ...updates,
+              ...(updates.membershipNumber !== undefined
+                ? { membershipNumber: updates.membershipNumber.trim() }
+                : {}),
+            }
+          : member,
+      ),
+    )
+  }
+
+  // CUSTOMER OPERATIONS
+
+  function addCustomer(data: Omit<Customer, 'id'>): Customer {
+    if (!parties.some((party) => party.id === data.partyId)) {
+      throw new Error('Selected Party does not exist.')
+    }
+
+    if (customers.some((customer) => customer.partyId === data.partyId)) {
+      throw new Error('This Party is already registered as a customer.')
+    }
+
+    const customer: Customer = {
+      ...data,
+      id: crypto.randomUUID(),
+    }
+
+    setCustomers((current) => [...current, customer])
+
+    return customer
+  }
+
+  function updateCustomer(
+    id: string,
+    updates: Partial<Omit<Customer, 'id' | 'partyId'>>,
+  ): void {
+    if (!customers.some((customer) => customer.id === id)) {
+      throw new Error('Customer does not exist.')
+    }
+
+    setCustomers((current) =>
+      current.map((customer) =>
+        customer.id === id
+          ? { ...customer, ...updates }
+          : customer,
+      ),
+    )
+  }
+
+  // SUPPLIER OPERATIONS
+
+  function addSupplier(data: Omit<Supplier, 'id'>): Supplier {
+    if (!parties.some((party) => party.id === data.partyId)) {
+      throw new Error('Selected Party does not exist.')
+    }
+
+    if (suppliers.some((supplier) => supplier.partyId === data.partyId)) {
+      throw new Error('This Party is already registered as a supplier.')
+    }
+
+    const supplier: Supplier = {
+      ...data,
+      id: crypto.randomUUID(),
+    }
+
+    setSuppliers((current) => [...current, supplier])
+
+    return supplier
+  }
+
+  function updateSupplier(
+    id: string,
+    updates: Partial<Omit<Supplier, 'id' | 'partyId'>>,
+  ): void {
+    if (!suppliers.some((supplier) => supplier.id === id)) {
+      throw new Error('Supplier does not exist.')
+    }
+
+    setSuppliers((current) =>
+      current.map((supplier) =>
+        supplier.id === id
+          ? { ...supplier, ...updates }
+          : supplier,
+      ),
+    )
+  }
+
+  return (
+    <PartyContext.Provider
+      value={{
+        parties,
+        members,
+        customers,
+        suppliers,
+
+        addParty,
+        updateParty,
+
+        addMember,
+        updateMember,
+
+        addCustomer,
+        updateCustomer,
+
+        addSupplier,
+        updateSupplier,
+      }}
+    >
+      {children}
+    </PartyContext.Provider>
+  )
+}
+
+
+========== frontend/src/features/parties/context/partyContextValue.ts ==========
+
+
+import { createContext } from 'react'
+
+import type {
+  Party,
+  Member,
+  Customer,
+  Supplier,
+} from '../types'
+
+export interface PartyContextValue {
+  parties: Party[]
+  members: Member[]
+  customers: Customer[]
+  suppliers: Supplier[]
+
+  addParty: (party: Omit<Party, 'id'>) => Party
+  updateParty: (
+    id: string,
+    updates: Partial<Omit<Party, 'id'>>,
+  ) => void
+
+  addMember: (member: Omit<Member, 'id'>) => Member
+  updateMember: (
+    id: string,
+    updates: Partial<Omit<Member, 'id' | 'partyId'>>,
+  ) => void
+
+  addCustomer: (customer: Omit<Customer, 'id'>) => Customer
+  updateCustomer: (
+    id: string,
+    updates: Partial<Omit<Customer, 'id' | 'partyId'>>,
+  ) => void
+
+  addSupplier: (supplier: Omit<Supplier, 'id'>) => Supplier
+  updateSupplier: (
+    id: string,
+    updates: Partial<Omit<Supplier, 'id' | 'partyId'>>,
+  ) => void
+}
+
+export const PartyContext = createContext<PartyContextValue | undefined>(
+  undefined,
+)
+
+
+========== frontend/src/features/parties/context/useParties.ts ==========
+
+
+import { useContext } from 'react'
+import { PartyContext } from './partyContextValue'
+
+export function useParties() {
+  const context = useContext(PartyContext)
+
+  if (!context) {
+    throw new Error('useParties must be used inside PartyProvider.')
+  }
+
+  return context
+}
+
+
+========== frontend/src/features/parties/types/index.ts ==========
+
+
+export type PartyType = 'individual' | 'organization'
+export type PartyStatus = 'active' | 'inactive'
+export type Gender = 'male' | 'female' | 'other'
+
+export interface Party {
+  id: string
+  type: PartyType
+  name: string
+  phone: string
+  email?: string
+  address: string
+  contactPerson?: string
+  status: PartyStatus
+}
+
+export interface Member {
+  id: string
+  partyId: string
+  membershipNumber: string
+  gender: Gender
+  registrationDate: string
+  status: PartyStatus
+}
+
+export interface Customer {
+  id: string
+  partyId: string
+  status: PartyStatus
+}
+
+export interface Supplier {
+  id: string
+  partyId: string
+  status: PartyStatus
+}
+
+
+========== frontend/src/features/parties/data/demoData.ts ==========
+
+
+import type { Party, Member, Customer, Supplier } from '../types'
+
+export const parties: Party[] = [
+  {
+    id: 'p1',
+    type: 'individual',
+    name: 'Abebe Kebede',
+    phone: '0911000001',
+    address: 'Adama',
+    status: 'active',
+  },
+  {
+    id: 'p2',
+    type: 'individual',
+    name: 'Tigist Mekonnen',
+    phone: '0911000002',
+    address: 'Bishoftu',
+    status: 'active',
+  },
+  {
+    id: 'p3',
+    type: 'organization',
+    name: 'Green Supply Co.',
+    phone: '0911000003',
+    address: 'Addis Ababa',
+    contactPerson: 'Dawit Alemu',
+    status: 'active',
+  },
+]
+
+export const members: Member[] = [
+  {
+    id: 'm1',
+    partyId: 'p1',
+    membershipNumber: 'MEM-0001',
+    gender: 'male',
+    registrationDate: '2025-01-10',
+    status: 'active',
+  },
+]
+
+export const customers: Customer[] = [
+  { id: 'c1', partyId: 'p1', status: 'active' },
+  { id: 'c2', partyId: 'p2', status: 'active' },
+]
+
+export const suppliers: Supplier[] = [
+  { id: 's1', partyId: 'p3', status: 'active' },
+]
+
+
+========== frontend/src/features/parties/pages/SuppliersPage.tsx ==========
+
+
+import { useState } from 'react'
+import { Button, Card, Input, Badge, Select } from '../../../components/ui'
+import { useParties } from '../context/useParties'
+import type { PartyType } from '../types'
+
+export default function SuppliersPage() {
+  const {
+    parties,
+    suppliers,
+    addParty,
+    addSupplier,
+  } = useParties()
+
+  const [query, setQuery] = useState('')
+  const [showRegister, setShowRegister] = useState(false)
+  const [type, setType] = useState<PartyType>('individual')
+
+  const [form, setForm] = useState({
+    name: '',
+    contactPerson: '',
+    phone: '',
+    email: '',
+    address: '',
+    partyId: '',
+  })
+
+  const [errors, setErrors] = useState<Record<string, string>>({})
+
+  const selectedParty = parties.find((p) => p.id === form.partyId)
+
+  const availableParties = parties.filter(
+    (party) => !suppliers.some((supplier) => supplier.partyId === party.id),
+  )
+
+  const filtered = suppliers.filter((supplier) => {
+    const party = parties.find((p) => p.id === supplier.partyId)
+    const search = query.toLowerCase()
+
+    return (
+      party?.name.toLowerCase().includes(search) ||
+      party?.phone.includes(query)
+    )
+  })
+
+  const resetForm = () => {
+    setForm({
+      name: '',
+      contactPerson: '',
+      phone: '',
+      email: '',
+      address: '',
+      partyId: '',
+    })
+    setType('individual')
+    setErrors({})
+  }
+
+  const handleRegister = () => {
+    const next: Record<string, string> = {}
+
+    if (!form.partyId) {
+      if (!form.name.trim()) next.name = 'Name is required.'
+      if (!form.phone.trim()) next.phone = 'Phone is required.'
+      if (!form.address.trim()) next.address = 'Address is required.'
+
+      if (type === 'organization' && !form.contactPerson.trim()) {
+        next.contactPerson = 'Contact person is required.'
+      }
+
+      if (form.email && !/^\S+@\S+\.\S+$/.test(form.email)) {
+        next.email = 'Invalid email.'
+      }
+    }
+
+    setErrors(next)
+    if (Object.keys(next).length) return
+
+    try {
+      let partyId = form.partyId
+
+      if (!partyId) {
+        const party = addParty({
+          type,
+          name: form.name.trim(),
+          phone: form.phone.trim(),
+          email: form.email.trim() || undefined,
+          address: form.address.trim(),
+          contactPerson:
+            type === 'organization'
+              ? form.contactPerson.trim()
+              : undefined,
+          status: 'active',
+        })
+
+        partyId = party.id
+      }
+
+      addSupplier({
+        partyId,
+        status: 'active',
+      })
+
+      resetForm()
+      setShowRegister(false)
+    } catch (error) {
+      setErrors({
+        submit:
+          error instanceof Error
+            ? error.message
+            : 'Unable to register supplier.',
+      })
+    }
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-semibold text-text-primary">
+            Suppliers
+          </h1>
+          <p className="text-text-secondary">
+            Manage cooperative suppliers
+          </p>
+        </div>
+
+        <Button onClick={() => setShowRegister(true)}>
+          Register supplier
+        </Button>
+      </div>
+
+      <Card className="p-4">
+        <Input
+          className="mb-4"
+          placeholder="Search by name or phone"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+
+        <div className="overflow-x-auto">
+          <table className="min-w-[720px] w-full text-sm">
+            <thead className="border-b border-border text-left text-text-secondary">
+              <tr>
+                <th className="py-2">Supplier Name</th>
+                <th className="py-2">Supplier Type</th>
+                <th className="py-2">Contact Person</th>
+                <th className="py-2">Phone</th>
+                <th className="py-2">Address</th>
+                <th className="py-2">Status</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              {filtered.map((supplier) => {
+                const party = parties.find(
+                  (p) => p.id === supplier.partyId,
+                )
+
+                return (
+                  <tr key={supplier.id} className="border-b border-border">
+                    <td className="py-2">{party?.name ?? '-'}</td>
+                    <td className="py-2">{party?.type ?? '-'}</td>
+                    <td className="py-2">{party?.contactPerson ?? '-'}</td>
+                    <td className="py-2">{party?.phone ?? '-'}</td>
+                    <td className="py-2">{party?.address ?? '-'}</td>
+                    <td className="py-2">
+                      <Badge
+                        variant={
+                          supplier.status === 'active'
+                            ? 'success'
+                            : 'default'
+                        }
+                      >
+                        {supplier.status}
+                      </Badge>
+                    </td>
+                  </tr>
+                )
+              })}
+
+              {filtered.length === 0 && (
+                <tr>
+                  <td
+                    colSpan={6}
+                    className="py-6 text-center text-text-secondary"
+                  >
+                    No suppliers found.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </Card>
+
+      {showRegister && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+          role="dialog"
+          aria-modal="true"
+        >
+          <div className="w-full max-w-[720px] rounded-2xl border border-border bg-surface p-6 shadow-lg">
+            <div className="mb-4 flex items-start justify-between">
+              <div>
+                <h2 className="text-lg font-semibold text-text-primary">
+                  Register Supplier
+                </h2>
+                <p className="text-sm text-text-secondary">
+                  Add a supplier to the cooperative system.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  resetForm()
+                  setShowRegister(false)
+                }}
+                className="text-text-secondary hover:text-text-primary"
+                aria-label="Close"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="max-h-[65vh] space-y-5 overflow-y-auto pr-1">
+              <section className="space-y-3">
+                <h3 className="text-sm font-semibold text-text-primary">
+                  Existing Party
+                </h3>
+
+                <Select
+                  value={form.partyId}
+                  onChange={(e) =>
+                    setForm({ ...form, partyId: e.target.value })
+                  }
+                >
+                  <option value="">Register as new Party</option>
+
+                  {availableParties.map((party) => (
+                    <option key={party.id} value={party.id}>
+                      {party.name} — {party.type}
+                    </option>
+                  ))}
+                </Select>
+
+                {selectedParty && (
+                  <div className="rounded-lg border border-border bg-surface-secondary p-3 text-sm space-y-1">
+                    <p><strong>Name:</strong> {selectedParty.name}</p>
+                    <p><strong>Phone:</strong> {selectedParty.phone}</p>
+                    <p><strong>Address:</strong> {selectedParty.address}</p>
+                    <p><strong>Type:</strong> {selectedParty.type}</p>
+                    {selectedParty.contactPerson && (
+                      <p>
+                        <strong>Contact person:</strong>{' '}
+                        {selectedParty.contactPerson}
+                      </p>
+                    )}
+                  </div>
+                )}
+              </section>
+
+              {!selectedParty && (
+                <>
+                  <section className="space-y-3">
+                    <h3 className="text-sm font-semibold text-text-primary">
+                      Supplier Type
+                    </h3>
+
+                    <div className="flex gap-3">
+                      <button
+                        type="button"
+                        onClick={() => setType('individual')}
+                        className={`rounded-md px-3 py-2 text-sm ${
+                          type === 'individual'
+                            ? 'bg-primary text-white'
+                            : 'border border-border'
+                        }`}
+                      >
+                        Individual
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setType('organization')}
+                        className={`rounded-md px-3 py-2 text-sm ${
+                          type === 'organization'
+                            ? 'bg-primary text-white'
+                            : 'border border-border'
+                        }`}
+                      >
+                        Organization / Business
+                      </button>
+                    </div>
+                  </section>
+
+                  <section className="space-y-3">
+                    <h3 className="text-sm font-semibold text-text-primary">
+                      Supplier Information
+                    </h3>
+
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <div>
+                        <label className="mb-1 block text-sm font-medium text-text-primary">
+                          {type === 'individual' ? 'Full name' : 'Organization name'}
+                        </label>
+                        <Input
+                          value={form.name}
+                          onChange={(e) =>
+                            setForm({ ...form, name: e.target.value })
+                          }
+                        />
+                        {errors.name && (
+                          <p className="text-sm text-error">{errors.name}</p>
+                        )}
+                      </div>
+
+                      {type === 'organization' && (
+                        <div>
+                          <label className="mb-1 block text-sm font-medium text-text-primary">
+                            Contact person
+                          </label>
+                          <Input
+                            value={form.contactPerson}
+                            onChange={(e) =>
+                              setForm({
+                                ...form,
+                                contactPerson: e.target.value,
+                              })
+                            }
+                          />
+                          {errors.contactPerson && (
+                            <p className="text-sm text-error">
+                              {errors.contactPerson}
+                            </p>
+                          )}
+                        </div>
+                      )}
+
+                      <div>
+                        <label className="mb-1 block text-sm font-medium text-text-primary">
+                          Phone number
+                        </label>
+                        <Input
+                          value={form.phone}
+                          onChange={(e) =>
+                            setForm({ ...form, phone: e.target.value })
+                          }
+                        />
+                        {errors.phone && (
+                          <p className="text-sm text-error">{errors.phone}</p>
+                        )}
+                      </div>
+
+                      <div>
+                        <label className="mb-1 block text-sm font-medium text-text-primary">
+                          Email (optional)
+                        </label>
+                        <Input
+                          value={form.email}
+                          onChange={(e) =>
+                            setForm({ ...form, email: e.target.value })
+                          }
+                        />
+                        {errors.email && (
+                          <p className="text-sm text-error">{errors.email}</p>
+                        )}
+                      </div>
+
+                      <div className="sm:col-span-2">
+                        <label className="mb-1 block text-sm font-medium text-text-primary">
+                          Address
+                        </label>
+                        <Input
+                          value={form.address}
+                          onChange={(e) =>
+                            setForm({ ...form, address: e.target.value })
+                          }
+                        />
+                        {errors.address && (
+                          <p className="text-sm text-error">{errors.address}</p>
+                        )}
+                      </div>
+                    </div>
+                  </section>
+                </>
+              )}
+
+              {errors.submit && (
+                <p className="text-sm text-error">{errors.submit}</p>
+              )}
+            </div>
+
+            <div className="mt-4 flex justify-end gap-2 border-t border-border pt-4">
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  resetForm()
+                  setShowRegister(false)
+                }}
+              >
+                Cancel
+              </Button>
+
+              <Button onClick={handleRegister}>
+                Register Supplier
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+
+========== backend/src/routes/party.ts ==========
+
+import { Router } from 'express'
+import { partyController } from '../controllers/partyController'
+import { authenticate, requireRole } from '../middleware/auth'
+
+const router = Router()
+
+router.use('/parties', authenticate, requireRole('MANAGER'))
+
+router.post('/parties', partyController.create)
+router.get('/parties', partyController.list)
+router.get('/parties/:id', partyController.getById)
+router.patch('/parties/:id', partyController.update)
+router.patch('/parties/:id/status', partyController.updateStatus)
+
+export default router
+
+
+========== backend/src/controllers/partyController.ts ==========
+
+import { Response } from 'express'
+import { partyService } from '../services/partyService'
+import { createError } from '../middleware/error'
+import type { AuthenticatedRequest } from '../middleware/auth'
+import type { ZodType } from 'zod'
+import {
+  createPartySchema,
+  updatePartySchema,
+  updatePartyStatusSchema,
+  listPartiesQuerySchema,
+  partyIdParamSchema,
+} from '../validators/party'
+
+function validate<T>(schema: ZodType<T>, value: unknown): T {
+  const parsed = schema.safeParse(value)
+  if (!parsed.success) {
+    const details = parsed.error.issues
+      .map((issue) => `${issue.path.join('.') || 'body'}: ${issue.message}`)
+      .join('; ')
+    throw createError(`Validation failed: ${details}`, 400)
+  }
+  return parsed.data
+}
+
+export const partyController = {
+  async create(req: AuthenticatedRequest, res: Response): Promise<Response> {
+    const input = validate(createPartySchema, req.body)
+    const party = await partyService.create(input)
+    return res.status(201).json({ success: true, data: { party } })
+  },
+
+  async list(req: AuthenticatedRequest, res: Response): Promise<Response> {
+    const query = validate(listPartiesQuerySchema, req.query)
+    const result = await partyService.list(query)
+    return res.status(200).json({ success: true, data: result })
+  },
+
+  async getById(req: AuthenticatedRequest, res: Response): Promise<Response> {
+    const { id } = validate(partyIdParamSchema, req.params)
+    const party = await partyService.getById(id)
+    return res.status(200).json({ success: true, data: { party } })
+  },
+
+  async update(req: AuthenticatedRequest, res: Response): Promise<Response> {
+    const { id } = validate(partyIdParamSchema, req.params)
+    const input = validate(updatePartySchema, req.body)
+    const party = await partyService.update(id, input)
+    return res.status(200).json({ success: true, data: { party } })
+  },
+
+  async updateStatus(req: AuthenticatedRequest, res: Response): Promise<Response> {
+    const { id } = validate(partyIdParamSchema, req.params)
+    const input = validate(updatePartyStatusSchema, req.body)
+    const party = await partyService.updateStatus(id, input.status)
+    return res.status(200).json({ success: true, data: { party } })
+  },
+}
+
+
+========== backend/src/services/partyService.ts ==========
+
+import { createError } from '../middleware/error'
+import { partyRepository } from '../repositories/partyRepository'
+import type { Party } from '@prisma/client'
+import type {
+  CreatePartyInput,
+  UpdatePartyInput,
+  PartyStatus,
+  ListPartiesQuery,
+} from '../validators/party'
+
+export interface PartyListResult {
+  parties: Party[]
+  pagination: {
+    page: number
+    limit: number
+    total: number
+    totalPages: number
+  }
+}
+
+function rethrowPrismaError(err: unknown): never {
+  if (err && typeof err === 'object' && 'code' in err) {
+    const code = (err as { code?: string }).code
+    if (code === 'P2002') {
+      throw createError('Party conflicts with an existing record', 409)
+    }
+    if (code === 'P2025') {
+      throw createError('Party not found', 404)
+    }
+  }
+  throw err
+}
+
+function hasContactPerson(value: string | null | undefined): boolean {
+  return value !== null && value !== undefined && value.trim() !== ''
+}
+
+export const partyService = {
+  async create(input: CreatePartyInput): Promise<Party> {
+    if (input.type === 'INDIVIDUAL' && hasContactPerson(input.contactPerson)) {
+      throw createError('Individual parties must not have a contact person', 400)
+    }
+
+    const data = {
+      type: input.type,
+      name: input.name,
+      phone: input.phone,
+      email: input.email ?? null,
+      address: input.address,
+      contactPerson: input.type === 'ORGANIZATION' ? (input.contactPerson ?? null) : null,
+    }
+
+    try {
+      return await partyRepository.create(data)
+    } catch (err) {
+      rethrowPrismaError(err)
+    }
+  },
+
+  async list(query: ListPartiesQuery): Promise<PartyListResult> {
+    const { items, total } = await partyRepository.findMany({
+      page: query.page,
+      limit: query.limit,
+      search: query.search,
+      type: query.type,
+      status: query.status,
+    })
+
+    return {
+      parties: items,
+      pagination: {
+        page: query.page,
+        limit: query.limit,
+        total,
+        totalPages: Math.ceil(total / query.limit),
+      },
+    }
+  },
+
+  async getById(id: string): Promise<Party> {
+    const party = await partyRepository.findById(id)
+    if (!party) {
+      throw createError('Party not found', 404)
+    }
+    return party
+  },
+
+  async update(id: string, input: UpdatePartyInput): Promise<Party> {
+    const existing = await partyRepository.findById(id)
+    if (!existing) {
+      throw createError('Party not found', 404)
+    }
+
+    const finalType = input.type ?? existing.type
+    const finalContactPerson =
+      input.contactPerson !== undefined ? input.contactPerson : existing.contactPerson
+
+    if (finalType === 'INDIVIDUAL' && hasContactPerson(finalContactPerson)) {
+      throw createError('Individual parties must not have a contact person', 400)
+    }
+
+    const data: {
+      type?: UpdatePartyInput['type']
+      name?: string
+      phone?: string
+      email?: string | null
+      address?: string
+      contactPerson?: string | null
+    } = {}
+
+    if (input.type !== undefined) data.type = input.type
+    if (input.name !== undefined) data.name = input.name
+    if (input.phone !== undefined) data.phone = input.phone
+    if (input.email !== undefined) data.email = input.email
+    if (input.address !== undefined) data.address = input.address
+    if (finalType === 'INDIVIDUAL') {
+      data.contactPerson = null
+    } else if (input.contactPerson !== undefined) {
+      data.contactPerson = input.contactPerson
+    }
+
+    try {
+      return await partyRepository.update(id, data)
+    } catch (err) {
+      rethrowPrismaError(err)
+    }
+  },
+
+  async updateStatus(id: string, status: PartyStatus): Promise<Party> {
+    try {
+      return await partyRepository.update(id, { status })
+    } catch (err) {
+      rethrowPrismaError(err)
+    }
+  },
+}
+
+
+========== backend/src/repositories/partyRepository.ts ==========
+
+import { prisma } from '../config/db'
+import type { Prisma, Party } from '@prisma/client'
+
+export interface PartyListFilters {
+  page: number
+  limit: number
+  search?: string
+  type?: Prisma.PartyWhereInput['type']
+  status?: Prisma.PartyWhereInput['status']
+}
+
+export const partyRepository = {
+  async create(data: Prisma.PartyCreateInput): Promise<Party> {
+    return prisma.party.create({ data })
+  },
+
+  async findById(id: string): Promise<Party | null> {
+    return prisma.party.findUnique({ where: { id } })
+  },
+
+  async findMany(filters: PartyListFilters): Promise<{ items: Party[]; total: number }> {
+    const where: Prisma.PartyWhereInput = {}
+
+    if (filters.type) where.type = filters.type
+    if (filters.status) where.status = filters.status
+
+    if (filters.search) {
+      const search = filters.search
+      where.OR = [
+        { name: { contains: search, mode: 'insensitive' } },
+        { phone: { contains: search, mode: 'insensitive' } },
+        { email: { contains: search, mode: 'insensitive' } },
+        { address: { contains: search, mode: 'insensitive' } },
+        { contactPerson: { contains: search, mode: 'insensitive' } },
+      ]
+    }
+
+    const skip = (filters.page - 1) * filters.limit
+
+    const [items, total] = await Promise.all([
+      prisma.party.findMany({
+        where,
+        orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
+        skip,
+        take: filters.limit,
+      }),
+      prisma.party.count({ where }),
+    ])
+
+    return { items, total }
+  },
+
+  async update(id: string, data: Prisma.PartyUpdateInput): Promise<Party> {
+    return prisma.party.update({ where: { id }, data })
+  },
+}
+
+
+========== backend/src/validators/party.ts ==========
+
+import { z } from 'zod'
+
+const PARTY_TYPES = ['INDIVIDUAL', 'ORGANIZATION'] as const
+const PARTY_STATUSES = ['ACTIVE', 'INACTIVE'] as const
+
+function emptyToUndefined(value: unknown): unknown {
+  if (typeof value === 'string' && value.trim() === '') return undefined
+  if (value === null) return undefined
+  return value
+}
+
+function emptyToNull(value: unknown): unknown {
+  if (typeof value === 'string' && value.trim() === '') return null
+  return value
+}
+
+const optionalEmail = z.preprocess(
+  emptyToUndefined,
+  z.string().trim().email('Invalid email address').optional(),
+)
+
+const optionalContactPerson = z.preprocess(
+  emptyToUndefined,
+  z.string().trim().min(1, 'Contact person cannot be empty').max(200).optional(),
+)
+
+export const partyTypeSchema = z.enum(PARTY_TYPES, {
+  message: 'Party type must be INDIVIDUAL or ORGANIZATION',
+})
+
+export const partyStatusSchema = z.enum(PARTY_STATUSES, {
+  message: 'Party status must be ACTIVE or INACTIVE',
+})
+
+export const createPartySchema = z
+  .object({
+    type: partyTypeSchema,
+    name: z.string().trim().min(1, 'Name is required').max(200),
+    phone: z.string().trim().min(1, 'Phone is required').max(50),
+    email: optionalEmail,
+    address: z.string().trim().min(1, 'Address is required').max(500),
+    contactPerson: optionalContactPerson,
+  })
+  .superRefine((data, ctx) => {
+    if (data.type === 'INDIVIDUAL' && data.contactPerson !== undefined) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['contactPerson'],
+        message: 'Individual parties must not have a contact person',
+      })
+    }
+  })
+
+export const updatePartySchema = z
+  .object({
+    type: partyTypeSchema.optional(),
+    name: z.string().trim().min(1, 'Name is required').max(200).optional(),
+    phone: z.string().trim().min(1, 'Phone is required').max(50).optional(),
+    email: z.preprocess(
+      emptyToNull,
+      z.union([z.string().trim().email('Invalid email address'), z.null()]).optional(),
+    ),
+    address: z.string().trim().min(1, 'Address is required').max(500).optional(),
+    contactPerson: z.preprocess(
+      emptyToNull,
+      z
+        .union([z.string().trim().min(1, 'Contact person cannot be empty').max(200), z.null()])
+        .optional(),
+    ),
+  })
+  .superRefine((data, ctx) => {
+    if (data.type === 'INDIVIDUAL' && data.contactPerson !== undefined && data.contactPerson !== null) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['contactPerson'],
+        message: 'Individual parties must not have a contact person',
+      })
+    }
+    if (Object.keys(data).length === 0) {
+      ctx.addIssue({
+        code: 'custom',
+        path: [],
+        message: 'At least one field is required',
+      })
+    }
+  })
+
+export const updatePartyStatusSchema = z.object({
+  status: partyStatusSchema,
+})
+
+export const listPartiesQuerySchema = z.object({
+  page: z.coerce
+    .number()
+    .int()
+    .min(1, 'Page must be at least 1')
+    .max(1000000, 'Page must be at most 1000000')
+    .default(1),
+  limit: z.coerce
+    .number()
+    .int()
+    .min(1, 'Limit must be at least 1')
+    .max(100, 'Limit must be at most 100')
+    .default(20),
+  search: z.preprocess(
+    emptyToUndefined,
+    z.string().trim().min(1).max(200).optional(),
+  ),
+  type: partyTypeSchema.optional(),
+  status: partyStatusSchema.optional(),
+})
+
+export const partyIdParamSchema = z.object({
+  id: z.string().trim().min(1, 'Party id is required'),
+})
+
+export type PartyType = z.infer<typeof partyTypeSchema>
+export type PartyStatus = z.infer<typeof partyStatusSchema>
+export type CreatePartyInput = z.infer<typeof createPartySchema>
+export type UpdatePartyInput = z.infer<typeof updatePartySchema>
+export type UpdatePartyStatusInput = z.infer<typeof updatePartyStatusSchema>
+export type ListPartiesQuery = z.infer<typeof listPartiesQuerySchema>
